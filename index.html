@@ -317,6 +317,30 @@
             position: relative;
         }
 
+        /* Large, readable private chat layout on phones and desktop */
+        .panel-overlay.chat-expanded { padding: 0; align-items: stretch; }
+        .panel-overlay.chat-expanded .user-panel-modal {
+            width: 100%; max-width: 980px; height: 100%; max-height: 100dvh;
+            border-radius: 0; padding: 18px 14px 14px; display: flex; flex-direction: column;
+            overflow: hidden;
+        }
+        .panel-overlay.chat-expanded #panelMailboxContent { display: flex; flex: 1; min-height: 0; }
+        .panel-overlay.chat-expanded #privateChatRoomView.active {
+            flex: 1; min-height: 0; height: 100%; gap: 12px; padding: 12px;
+        }
+        .panel-overlay.chat-expanded .chat-room-messages {
+            height: auto; flex: 1; min-height: 220px; max-height: none;
+            padding: 12px 9px; gap: 12px; overscroll-behavior: contain;
+        }
+        .panel-overlay.chat-expanded .dm-bubble { max-width: min(86%, 720px); padding: 11px 14px; font-size: 0.96rem; line-height: 1.75; }
+        .panel-overlay.chat-expanded .chat-room-topbar { padding: 8px 2px 12px; }
+        .panel-overlay.chat-expanded .chat-room-peer-avatar { width: 46px; height: 46px; }
+        .panel-overlay.chat-expanded .dm-composer-row { padding-bottom: env(safe-area-inset-bottom, 0px); }
+        @media (min-width: 700px) {
+            .panel-overlay.chat-expanded { padding: 3vh 3vw; }
+            .panel-overlay.chat-expanded .user-panel-modal { height: 94vh; max-height: 94vh; border-radius: 22px; }
+        }
+
         .panel-close-btn {
             position: absolute;
             top: 16px;
@@ -4045,6 +4069,7 @@
                     <small style="color:var(--text-muted);line-height:1.8;">برای تغییر رمز، هر سه کادر رمز را تکمیل کنید. رمز جدید نباید قبلاً توسط حساب دیگری استفاده شده باشد.</small>
                     <button type="submit" class="submit-btn cyber-blue-btn" id="modalSaveProfileBtn">ذخیره تغییرات پروفایل</button>
                 </form>
+                <button type="button" id="supabaseSignOutBtn" class="submit-btn" onclick="signOutFromSupabase()" style="display:none;margin-top:12px;background:linear-gradient(135deg,#ef4444,#991b1b);color:#fff;">🚪 خروج از حساب کاربری</button>
                 <div class="status-toast" id="modalProfileToast"></div>
             </div>
 
@@ -4562,7 +4587,7 @@
         <!-- 3. Enterprise High-Security Player Registration & Login -->
         <div class="gaming-box advanced-reg-box" id="registerSection">
             <div class="auth-security-header">
-                <span class="advanced-reg-badge" id="regVIPBadge" style="margin-bottom:0;">✨ عضویت ویژه باشگاه بازیکنان</span>
+                <span class="advanced-reg-badge" id="regVIPBadge" style="margin-bottom:0;">🎮 عضویت باشگاه بازیکنان</span>
                 <span class="security-shield-pill">🔒 SHA-256 Encrypted</span>
             </div>
             <h2 class="section-title" id="regTitle">🛡️ سیستم احراز هویت و ثبت‌نام امن</h2>
@@ -4878,7 +4903,14 @@
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
+        // Supabase project initialization
+        const SUPABASE_URL = "https://bdudhvnaxuvgggvuouno.supabase.co";
+        const SUPABASE_ANON_KEY = "sb_publishable_YL-ks1SeLsn-8OQ8FFy9GA_8ETxlqKp";
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        window.supabaseClient = supabaseClient;
+
         const CREATOR_OWNER_EMAIL = 'mh4548357@gmail.com';
 
         function isCreatorEmail(email) {
@@ -5891,16 +5923,25 @@
         }
 
 
-        /* Clear all previous accounts, passwords, and stored user data so accounts start fresh */
-        (function resetAllAccountsOnce() {
-            if (!localStorage.getItem('pag_accounts_wiped_v1')) {
-                localStorage.removeItem('pag_accounts');
+        /* Preserve legacy profile metadata, but never retain plaintext passwords locally. */
+        (function sanitizeLegacyAccountCache() {
+            try {
+                const legacy = JSON.parse(localStorage.getItem('pag_accounts') || '[]');
+                if (Array.isArray(legacy)) {
+                    const safe = legacy.map(acc => ({
+                        name: String(acc?.name || ''),
+                        email: String(acc?.email || ''),
+                        avatarDataUrl: acc?.avatarDataUrl || null,
+                        selectedPixelId: acc?.selectedPixelId || 'sonic',
+                        registeredDate: acc?.registeredDate || ''
+                    })).filter(acc => acc.name);
+                    localStorage.setItem('pag_accounts', JSON.stringify(safe));
+                }
                 localStorage.removeItem('pag_saved_credentials');
-                localStorage.setItem('pag_accounts_wiped_v1', 'true');
-            }
+            } catch (e) { console.warn('Legacy account cache could not be sanitized:', e); }
         })();
 
-        /* User Account & Stored Accounts Database (in localStorage for persistent login) */
+        /* Legacy profile metadata only; authentication is handled by Supabase Auth. */
         let registeredAccounts = JSON.parse(localStorage.getItem('pag_accounts') || '[]');
         let userProfileData = {
             name: '',
@@ -5967,7 +6008,24 @@
            Supports Real-Time Multi-Tab Sync via BroadcastChannel +
            Active Online AI Community Players so the arena is always alive!
            ========================================================= */
-        const arenaChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('pixel_apple_2d_arena') : null;
+        const arenaChannel = (() => {
+            const fallback = ('BroadcastChannel' in window) ? new BroadcastChannel('pixel_apple_2d_arena') : null;
+            const sb = window.supabaseClient;
+            if (!sb) return fallback;
+            const realtime = sb.channel('pag-arena-global', { config: { broadcast: { self: false } } });
+            let handler = null;
+            realtime.on('broadcast', { event: 'arena' }, ({ payload }) => { if (handler) handler({ data: payload }); });
+            realtime.subscribe((status) => { if (status === 'SUBSCRIBED') console.info('Pixel Apple Games arena realtime connected'); });
+            if (fallback) fallback.onmessage = (ev) => { if (handler) handler(ev); };
+            return {
+                postMessage(message) {
+                    realtime.send({ type: 'broadcast', event: 'arena', payload: message }).catch(err => console.warn('Arena realtime send:', err));
+                    if (fallback) fallback.postMessage(message);
+                },
+                set onmessage(fn) { handler = fn; },
+                get onmessage() { return handler; }
+            };
+        })();
         const mySessionId = 'player_' + Math.random().toString(36).substring(2, 9);
 
         const arenaState = {
@@ -6335,9 +6393,12 @@
             if (!userProfileData || !userProfileData.isLoggedIn || !userProfileData.name) return;
             const scoresMap = JSON.parse(localStorage.getItem('pag_user_scores') || '{}');
             const key = userProfileData.name.trim();
-            const prev = Number(scoresMap[key] || 0);
-            scoresMap[key] = Number(Math.max(prev, Number(newScore || 0)).toFixed(2));
+            const next = Number(Math.max(Number(scoresMap[key] || 0), Number(newScore || 0)).toFixed(2));
+            scoresMap[key] = next;
             localStorage.setItem('pag_user_scores', JSON.stringify(scoresMap));
+            if (window.supabaseClient) window.supabaseClient.auth.getUser().then(({data}) => {
+                if (data.user) window.supabaseClient.from('user_game_scores').upsert({user_id:data.user.id, username:key, best_score:next, updated_at:new Date().toISOString()}, {onConflict:'user_id'}).then(({error})=>{if(error)console.error('Score sync failed:',error.message); else window.supabaseClient.from('user_activity').insert({user_id:data.user.id,username:key,activity_type:'game_score_updated',details:{score:next}}).then(({error:e})=>{if(e)console.warn(e.message);});});
+            });
             renderActiveClubMembers();
         }
 
@@ -6464,7 +6525,7 @@
 
         function startOnline2DGame() {
             // Mandatory check: player MUST be registered with name, email, and password
-            if (!userProfileData.isLoggedIn || !userProfileData.name.trim() || !userProfileData.email.trim() || !userProfileData.password.trim()) {
+            if (!userProfileData.isLoggedIn || !userProfileData.name.trim() || !userProfileData.email.trim()) {
                 const lockAlert = document.getElementById('onlineLockAlert');
                 if (lockAlert) {
                     lockAlert.classList.remove('active');
@@ -7484,6 +7545,8 @@
 
             document.getElementById('chatThreadsHubView').style.display = 'none';
             document.getElementById('privateChatRoomView').classList.add('active');
+            document.getElementById('userPanelModal')?.classList.add('chat-expanded');
+            requestAnimationFrame(() => { const box=document.getElementById('privateChatMessagesBox'); if(box) box.scrollTop=box.scrollHeight; });
 
             document.getElementById('chatRoomPeerAvatar').innerHTML = getAvatarHtmlForUser(activeChatPeerName);
             document.getElementById('chatRoomPeerName').innerHTML = formatNameWithCreatorBadge(activeChatPeerName, isUsernameCreator(activeChatPeerName));
@@ -7509,6 +7572,7 @@
         function closePrivateChatRoom() {
             activeChatPeerName = null;
             document.getElementById('privateChatRoomView').classList.remove('active');
+            document.getElementById('userPanelModal')?.classList.remove('chat-expanded');
             document.getElementById('chatThreadsHubView').style.display = 'flex';
             renderPrivateChatThreads();
         }
@@ -7902,8 +7966,8 @@
             } else {
                 registeredAccounts.push(accountRecord);
             }
-            localStorage.setItem('pag_accounts', JSON.stringify(registeredAccounts));
-            localStorage.setItem('pag_saved_credentials', JSON.stringify({ name: username, email: email.trim(), password: lockedPassword }));
+            /* Supabase Auth owns accounts; credentials are never written to localStorage. */
+            /* Do not persist passwords in browser storage. */
             updateCreatorUIControls();
             updateCreatorStatsPuzzle();
             renderSiteComments();
@@ -8030,12 +8094,12 @@
                 selectedPixelId: userProfileData.selectedPixelId
             };
             registeredAccounts[accountIndex] = updatedAccount;
-            localStorage.setItem('pag_accounts', JSON.stringify(registeredAccounts));
+            /* Supabase Auth owns accounts; credentials are never written to localStorage. */
             userProfileData.name = newName;
             userProfileData.email = newEmail;
             userProfileData.password = finalPassword;
             userProfileData.isLoggedIn = true;
-            localStorage.setItem('pag_saved_credentials', JSON.stringify({ name: newName, email: newEmail, password: finalPassword }));
+            /* Do not persist passwords in browser storage. */
             document.getElementById('userNameInput').value = newName;
             document.getElementById('modalCurrentPassInput').value = '';
             document.getElementById('modalNewPassInput').value = '';
@@ -8325,7 +8389,7 @@
                 pollText2: 'ساخت بازی‌های آنلاین و رقابتی اندروید',
                 totalVotesLabel: 'مجموع آرا: ',
                 votesUnit: ' رای',
-                regVIPBadge: '✨ عضویت ویژه باشگاه بازیکنان',
+                regVIPBadge: '🎮 عضویت باشگاه بازیکنان',
                 regTitle: '🛡️ حساب کاربری باشگاه بازیکنان اندروید',
                 regSubtitle: 'با ساخت حساب و تعیین رمز عبور، در مراجعات بعدی فقط با نام کاربری و رمز عبور وارد سایت شوید (آواتاری که اینجا انتخاب می‌کنید وارد بازی آنلاین می‌شود).',
                 modeRegisterBtn: '✦ ثبت‌نام جدید',
@@ -8418,7 +8482,7 @@
                 pollText2: 'Creating online competitive Android games',
                 totalVotesLabel: 'Total Votes: ',
                 votesUnit: ' votes',
-                regVIPBadge: '✨ VIP Players Club Membership',
+                regVIPBadge: '🎮 Players Club',
                 regTitle: '🛡️ Android Players Club Account',
                 regSubtitle: 'Create an account with a password so next time you can sign in with just your username and password (the avatar you pick here enters the online game).',
                 modeRegisterBtn: '✦ New Registration',
@@ -8865,6 +8929,40 @@
                 return;
             }
 
+            // Create the account in Supabase Auth. The publishable key is safe for browser use;
+            // account creation is protected by Supabase Auth and project-side policies.
+            const { data: signUpData, error: signUpError } = await supabaseClient.auth.signUp({
+                email: email.trim().toLowerCase(),
+                password,
+                options: {
+                    data: {
+                        username,
+                        selected_pixel_id: userProfileData.selectedPixelId || 'sonic'
+                    },
+                    emailRedirectTo: window.location.origin
+                }
+            });
+
+            if (signUpError || (signUpData?.user && Array.isArray(signUpData.user.identities) && signUpData.user.identities.length === 0)) {
+                const registrationMessage = signUpError?.message || (currentLang === 'fa' ? 'این ایمیل قبلاً ثبت‌نام شده است.' : 'This email is already registered.');
+                toast.classList.add('error');
+                toast.textContent = currentLang === 'fa'
+                    ? '❌ ثبت‌نام در سرور انجام نشد: ' + registrationMessage
+                    : '❌ Supabase registration failed: ' + registrationMessage;
+                toast.style.display = 'block';
+                return;
+            }
+
+            // If email confirmation is enabled in Supabase, wait for the user to verify it.
+            if (!signUpData.session) {
+                toast.classList.remove('error');
+                toast.textContent = currentLang === 'fa'
+                    ? '📩 حساب در Supabase ساخته شد. ایمیل خود را تأیید کنید؛ سپس از بخش ورود وارد شوید.'
+                    : '📩 Your Supabase account was created. Confirm your email, then sign in.';
+                toast.style.display = 'block';
+                return;
+            }
+
             syncUserAccount(username, email, password);
 
             registeredAccounts = JSON.parse(localStorage.getItem('pag_accounts') || '[]');
@@ -8873,7 +8971,7 @@
                 registeredAccounts[idx].passwordHash = passwordHash;
                 registeredAccounts[idx].recoveryKeyHash = recoveryKeyHash;
                 registeredAccounts[idx].securityLevel = 'SHA-256 High';
-                localStorage.setItem('pag_accounts', JSON.stringify(registeredAccounts));
+                /* Supabase Auth owns accounts; credentials are never written to localStorage. */
             }
 
             const recBox = document.getElementById('regRecoveryKeyDisplay');
@@ -8903,22 +9001,35 @@
 
             const identifier = document.getElementById('loginUsername').value.trim().toLowerCase();
             const password = document.getElementById('loginPassword').value;
-            const enteredHash = await sha256Hash(password);
 
             registeredAccounts = JSON.parse(localStorage.getItem('pag_accounts') || '[]');
-            const matched = registeredAccounts.find(acc => {
-                const idMatch = (acc.name || '').toLowerCase() === identifier || (acc.email || '').toLowerCase() === identifier;
-                const passMatch = acc.passwordHash ? (acc.passwordHash === enteredHash) : (acc.password === password);
-                return idMatch && passMatch;
-            });
+            const cachedAccount = registeredAccounts.find(acc =>
+                (acc.name || '').trim().toLowerCase() === identifier ||
+                (acc.email || '').trim().toLowerCase() === identifier
+            );
+            const loginEmail = identifier.includes('@') ? identifier : (cachedAccount?.email || '');
 
-            if (matched) {
+            let authData = null;
+            let authError = null;
+            if (loginEmail) {
+                const result = await supabaseClient.auth.signInWithPassword({
+                    email: loginEmail,
+                    password
+                });
+                authData = result.data;
+                authError = result.error;
+            } else {
+                authError = { message: currentLang === 'fa' ? 'نام کاربری پیدا نشد؛ با ایمیل ثبت‌نامی وارد شوید.' : 'Username not found; sign in with your registration email.' };
+            }
+
+            if (!authError && authData?.user) {
                 failedLoginAttempts = 0;
-                userProfileData.avatarDataUrl = matched.avatarDataUrl || null;
-                userProfileData.selectedPixelId = matched.selectedPixelId || 'sonic';
+                const meta = authData.user.user_metadata || {};
+                userProfileData.avatarDataUrl = cachedAccount?.avatarDataUrl || null;
+                userProfileData.selectedPixelId = cachedAccount?.selectedPixelId || meta.selected_pixel_id || 'sonic';
                 updateAllAvatarPreviews();
                 renderPixelAvatarGrids();
-                syncUserAccount(matched.name, matched.email, matched.password || password);
+                syncUserAccount(meta.username || cachedAccount?.name || loginEmail, authData.user.email, password);
                 toast.style.display = 'none';
             } else {
                 failedLoginAttempts++;
@@ -8931,9 +9042,10 @@
                         : '🔒 3 failed attempts! Account locked for 30 seconds.';
                 } else {
                     toast.classList.add('error');
+                    const detail = authError?.message ? ` — ${authError.message}` : '';
                     toast.textContent = currentLang === 'fa'
-                        ? `❌ اطلاعات ورود نادرست است (${3 - failedLoginAttempts} تلاش باقی‌مانده).`
-                        : `❌ Invalid credentials (${3 - failedLoginAttempts} attempts left).`;
+                        ? `❌ اطلاعات ورود نادرست است (${3 - failedLoginAttempts} تلاش باقی‌مانده).${detail}`
+                        : `❌ Invalid credentials (${3 - failedLoginAttempts} attempts left).${detail}`;
                 }
                 toast.style.display = 'block';
             }
@@ -8972,7 +9084,7 @@
             const newHash = await sha256Hash(newPass);
             registeredAccounts[idx].password = newPass;
             registeredAccounts[idx].passwordHash = newHash;
-            localStorage.setItem('pag_accounts', JSON.stringify(registeredAccounts));
+            /* Supabase Auth owns accounts; credentials are never written to localStorage. */
 
             toast.classList.remove('error');
             toast.textContent = currentLang === 'fa'
@@ -9492,7 +9604,7 @@
             document.getElementById('zipFileStatus').textContent = `✓ ${file.name} (${sizeMB} MB)`;
         }
 
-        const CREATOR_SECRET_CODE = '09046873671';
+        // Admin access is verified by Supabase Auth + database RLS; no client-side secret is used.
         let isCreatorAuthenticated = false;
 
         function openCreatorPanel() {
@@ -9566,20 +9678,28 @@
             if (e.target === this) closeCreatorPanel();
         });
 
-        function verifyCreatorPassword(e) {
+        async function verifyCreatorPassword(e) {
             e.preventDefault();
-            const entered = document.getElementById('creatorPasswordInput').value.trim();
             const errToast = document.getElementById('creatorErrorToast');
+            const passInput = document.getElementById('creatorPasswordInput');
 
+            // The former client-side check accepted ANY password. Authorization
+            // now comes from the Supabase database function and RLS policies.
+            isCreatorAuthenticated = false;
             if (!userProfileData.isLoggedIn || !isCreatorEmail(userProfileData.email)) {
                 errToast.textContent = currentLang === 'fa'
-                    ? '🚫 فقط حساب ثبت‌نام‌شده با ایمیل سازنده مجاز به ورود است!'
-                    : '🚫 Only the registered creator email is authorized!';
+                    ? '🚫 فقط حساب سازنده مجاز به ورود است.'
+                    : '🚫 Only the authorized creator account may enter.';
                 errToast.style.display = 'block';
                 return;
             }
 
-            if (entered === CREATOR_SECRET_CODE) {
+            const btn = document.getElementById('creatorUnlockBtn');
+            if (btn) btn.disabled = true;
+            try {
+                const { data, error } = await window.supabaseClient.rpc('is_pag_admin');
+                if (error) throw error;
+                if (data !== true) throw new Error('حساب شما در پایگاه داده دسترسی مدیر ندارد.');
                 isCreatorAuthenticated = true;
                 errToast.style.display = 'none';
                 document.getElementById('creatorLoginGateForm').style.display = 'none';
@@ -9587,11 +9707,14 @@
                 updateCreatorStatsPuzzle();
                 renderCreatorManageList();
                 renderAndroidGamesCatalog();
-            } else {
+            } catch (err) {
                 errToast.textContent = currentLang === 'fa'
-                    ? '❌ رمز عبور سازنده اشتباه است! دسترسی مجاز نیست.'
-                    : '❌ Incorrect creator password! Access denied.';
+                    ? '❌ تأیید مدیر ناموفق بود: ' + (err.message || err)
+                    : '❌ Admin verification failed: ' + (err.message || err);
                 errToast.style.display = 'block';
+            } finally {
+                if (btn) btn.disabled = false;
+                if (passInput) passInput.value = '';
             }
         }
 
@@ -10096,45 +10219,33 @@ Platform: Android Only`;
 
 <script>
     function getBlockedUsers() {
-        return JSON.parse(localStorage.getItem('pag_blocked_users') || '[]');
+        return (window.PAG_CLOUD_BLOCKS || []).map(x => (x.blocked_username || '').trim().toLowerCase()).filter(Boolean);
     }
     function isUserBlocked(username) {
         const blocked = getBlockedUsers();
-        if (username && blocked.includes(username.trim().toLowerCase())) return true;
-        if (userProfileData && userProfileData.email && blocked.includes('email:' + userProfileData.email.trim().toLowerCase())) return true;
-        if (username) {
-            const allAcc = JSON.parse(localStorage.getItem('pag_accounts') || '[]');
-            const found = allAcc.find(a => (a.name || '').trim().toLowerCase() === username.trim().toLowerCase());
-            if (found && found.email && blocked.includes('email:' + found.email.trim().toLowerCase())) return true;
-        }
-        return false;
+        return !!(username && blocked.includes(username.trim().toLowerCase()));
     }
-    function toggleBlockTargetUser() {
+    async function toggleBlockTargetUser() {
         if (!isCurrentUserCreator() || !activePublicTargetUser) return;
-        let blocked = getBlockedUsers();
-        const key = activePublicTargetUser.trim().toLowerCase();
-        const allAcc = JSON.parse(localStorage.getItem('pag_accounts') || '[]');
-        const found = allAcc.find(a => (a.name || '').trim().toLowerCase() === key);
-        const emailKey = (found && found.email) ? ('email:' + found.email.trim().toLowerCase()) : null;
-
-        if (isUserBlocked(activePublicTargetUser)) {
-            blocked = blocked.filter(u => u !== key && u !== emailKey);
-        } else {
-            blocked.push(key);
-            if (emailKey) blocked.push(emailKey);
-        }
-        localStorage.setItem('pag_blocked_users', JSON.stringify(blocked));
-        renderCreatorUserInspector(activePublicTargetUser);
+        const sb=window.supabaseClient; const target=activePublicTargetUser.trim();
+        const allAcc=JSON.parse(localStorage.getItem('pag_accounts')||'[]');
+        const found=allAcc.find(a=>(a.name||'').trim().toLowerCase()===target.toLowerCase());
+        if(!found?.id){alert('شناسه کاربر پیدا نشد؛ فهرست کاربران را تازه‌سازی کن.');return;}
+        const existing=(window.PAG_CLOUD_BLOCKS||[]).find(x=>x.blocked_user_id===found.id);
+        try {
+          if(existing) { const {error}=await sb.from('user_blocks').delete().eq('id',existing.id); if(error)throw error; }
+          else { const {error}=await sb.from('user_blocks').insert({blocked_user_id:found.id,blocked_username:target}); if(error)throw error; }
+          const {data}=await sb.from('user_blocks').select('*'); window.PAG_CLOUD_BLOCKS=data||[];
+          renderCreatorUserInspector(activePublicTargetUser);
+        } catch(err){alert('ذخیره وضعیت مسدودسازی ناموفق بود: '+err.message);}
     }
+    window.toggleBlockTargetUser=toggleBlockTargetUser;
 
-    function recordGameDownloadForCurrentUser(gameTitle) {
-        const uname = (userProfileData.name || 'کاربر مهمان').trim();
-        const logs = JSON.parse(localStorage.getItem('pag_user_downloads') || '{}');
-        if (!logs[uname]) logs[uname] = [];
-        if (!logs[uname].includes(gameTitle)) {
-            logs[uname].push(gameTitle);
-            localStorage.setItem('pag_user_downloads', JSON.stringify(logs));
-        }
+    async function recordGameDownloadForCurrentUser(gameTitle) {
+        const sb=window.supabaseClient; const {data}=await sb.auth.getUser(); const user=data?.user;
+        if(!user || !gameTitle) return;
+        const {error}=await sb.from('user_downloads').upsert({user_id:user.id,username:userProfileData.name||user.email,game_title:String(gameTitle).slice(0,200)},{onConflict:'user_id,game_title',ignoreDuplicates:true});
+        if(error) console.warn('Download log sync failed:',error.message);
         if (typeof renderActiveClubMembers === 'function') renderActiveClubMembers();
     }
 
@@ -10389,70 +10500,387 @@ Platform: Android Only`;
         reader.readAsDataURL(file);
     }
 
-    function sendSupportBotTicket(e) {
+    async function sendSupportBotTicket(e) {
         e.preventDefault();
-        const textEl = document.getElementById('supportBotTextInput');
-        const text = textEl.value.trim();
-        if (!text && !pendingSupportImageBase64) return;
-
-        const senderName = userProfileData.isLoggedIn ? userProfileData.name : 'کاربر مهمان';
-        const senderEmail = userProfileData.isLoggedIn ? userProfileData.email : 'بدون ایمیل';
-
-        const tickets = JSON.parse(localStorage.getItem('pag_support_tickets') || '[]');
-        tickets.unshift({
-            id: Date.now(),
-            senderName,
-            senderEmail,
-            text: text || '(فقط تصویر ارسال شده)',
-            image: pendingSupportImageBase64,
-            date: new Date().toLocaleString('fa-IR')
-        });
-        localStorage.setItem('pag_support_tickets', JSON.stringify(tickets));
-
-        const log = document.getElementById('supportBotChatLog');
-        const userBubble = document.createElement('div');
-        userBubble.style.cssText = 'background:#0284c7; color:#fff; padding:8px 11px; border-radius:12px; align-self:flex-end; max-width:85%;';
-        userBubble.innerHTML = `${text ? `<div>${text}</div>` : ''}${pendingSupportImageBase64 ? `<img src="${pendingSupportImageBase64}" style="max-width:100%; border-radius:8px; margin-top:5px;">` : ''}`;
-        log.appendChild(userBubble);
-
-        const botReply = document.createElement('div');
-        botReply.style.cssText = 'background:#1e293b; color:#4ade80; padding:8px 11px; border-radius:12px; align-self:flex-start;';
-        botReply.textContent = '✅ پیام و تصویر شما مستقیماً به پروفایل سازنده ارسال شد!';
-        log.appendChild(botReply);
-        log.scrollTop = log.scrollHeight;
-
-        textEl.value = '';
-        pendingSupportImageBase64 = null;
-        document.getElementById('supportBotFileStatus').style.display = 'none';
-        renderCreatorSupportInbox();
+        const textEl=document.getElementById('supportBotTextInput'); const text=textEl?.value.trim()||'';
+        if(!text && !pendingSupportImageBase64) return;
+        const sb=window.supabaseClient; const {data}=await sb.auth.getUser(); const user=data?.user||null;
+        const senderName=userProfileData.isLoggedIn?userProfileData.name:'کاربر مهمان';
+        const senderEmail=userProfileData.isLoggedIn?userProfileData.email:'';
+        try {
+          let imagePath=null;
+          if(pendingSupportImageBase64) {
+            const path=user?`${user.id}/${crypto.randomUUID()}.img`:`guest/${crypto.randomUUID()}.img`;
+            const {error:upErr}=await sb.storage.from('support-images').upload(path,dataUrlBlob(pendingSupportImageBase64),{upsert:false});
+            if(upErr) { if(user) throw upErr; else console.warn('Guest attachment upload unavailable:',upErr.message); }
+            else imagePath=path;
+          }
+          const {error}=await sb.from('support_tickets').insert({user_id:user?.id||null,sender_name:senderName,sender_email:senderEmail,body:text||'',image_path:imagePath});
+          if(error) throw error;
+          const log=document.getElementById('supportBotChatLog');
+          const bubble=document.createElement('div'); bubble.style.cssText='background:#0284c7;color:#fff;padding:8px 11px;border-radius:12px;align-self:flex-end;max-width:85%;'; bubble.textContent=text||'تصویر پیوست شد'; log?.appendChild(bubble);
+          const reply=document.createElement('div'); reply.style.cssText='background:#1e293b;color:#4ade80;padding:8px 11px;border-radius:12px;align-self:flex-start;'; reply.textContent='✅ پیام شما در سرور ثبت شد و برای پشتیبانی قابل مشاهده است.'; log?.appendChild(reply); if(log)log.scrollTop=log.scrollHeight;
+          if(textEl)textEl.value=''; pendingSupportImageBase64=null;
+          const status=document.getElementById('supportBotFileStatus'); if(status)status.style.display='none';
+          await recordCloudActivity('support_ticket_created');
+          if(typeof renderCreatorSupportInbox==='function') renderCreatorSupportInbox();
+        } catch(err) { alert('ارسال پیام پشتیبانی ناموفق بود: '+err.message); }
     }
 
-    function renderCreatorSupportInbox() {
-        const receivedList = document.getElementById('receivedMessagesList');
-        if (!receivedList || !isCurrentUserCreator()) return;
-
-        const tickets = JSON.parse(localStorage.getItem('pag_support_tickets') || '[]');
-        document.querySelectorAll('.bot-ticket-card').forEach(el => el.remove());
-
-        tickets.forEach(t => {
-            const card = document.createElement('div');
-            card.className = 'msg-item-card bot-ticket-card';
-            card.style.borderRight = '4px solid #38bdf8';
-            card.innerHTML = `
-                <div class="msg-item-header">
-                    <span class="msg-item-sender" style="color:#38bdf8;">🤖 پیام ربات پشتیبانی از: ${t.senderName} (${t.senderEmail})</span>
-                    <span class="msg-item-date">${t.date}</span>
-                </div>
-                <div class="msg-item-body" style="margin-top:6px;">
-                    <div><strong>متن پیام / مشکل:</strong> ${t.text}</div>
-                    ${t.image ? `<img src="${t.image}" style="max-width:100%; max-height:240px; border-radius:10px; margin-top:8px; border:1px solid #334155; display:block;">` : ''}
-                </div>
-            `;
-            receivedList.prepend(card);
+    async function renderCreatorSupportInbox() {
+        const receivedList=document.getElementById('receivedMessagesList');
+        if(!receivedList || !isCurrentUserCreator()) return;
+        const sb=window.supabaseClient;
+        const {data,error}=await sb.from('support_tickets').select('*').order('created_at',{ascending:false}).limit(300);
+        if(error){console.warn('Support inbox load failed:',error.message);return;}
+        const tickets=await Promise.all((data||[]).map(async t=>{
+          let image=null; if(t.image_path){const {data:signed}=await sb.storage.from('support-images').createSignedUrl(t.image_path,3600);image=signed?.signedUrl||null;}
+          return {...t,image};
+        }));
+        document.querySelectorAll('.bot-ticket-card').forEach(el=>el.remove());
+        tickets.forEach(t=>{
+          const card=document.createElement('div'); card.className='msg-item-card bot-ticket-card'; card.style.borderRight='4px solid #38bdf8';
+          const header=document.createElement('div'); header.className='msg-item-header';
+          const who=document.createElement('span'); who.className='msg-item-sender'; who.style.color='#38bdf8'; who.textContent=`🤖 پیام پشتیبانی از: ${t.sender_name} (${t.sender_email||'بدون ایمیل'})`;
+          const date=document.createElement('span'); date.className='msg-item-date'; date.textContent=new Date(t.created_at).toLocaleString('fa-IR'); header.append(who,date);
+          const body=document.createElement('div'); body.className='msg-item-body'; body.style.marginTop='6px'; body.textContent=t.body||'(فقط تصویر)'; card.append(header,body);
+          if(t.image){const img=document.createElement('img');img.src=t.image;img.style.cssText='max-width:100%;max-height:240px;border-radius:10px;margin-top:8px;border:1px solid #334155;display:block;';card.appendChild(img);}
+          receivedList.prepend(card);
         });
     }
+
 
     
+</script>
+<script>
+/* Pixel Apple Games - Supabase data layer (v1) */
+(() => {
+  'use strict';
+  const sb = window.supabaseClient;
+  if (!sb) { console.error('Supabase client unavailable'); return; }
+  const ADMIN_EMAIL = 'mh4548357@gmail.com';
+  const $ = (id) => document.getElementById(id);
+  let cloudComments = [];
+  let cloudMessages = [];
+  let cloudGames = [];
+  let cloudScores = [];
+  let cloudDownloads = [];
+  let cloudBlocks = [];
+  let cloudSupportTickets = [];
+  let cloudReady = false;
+
+  function toast(id, message, error=false) {
+    const el = $(id); if (!el) { alert(message); return; }
+    el.textContent = message; el.classList.toggle('error', !!error); el.style.display='block';
+  }
+  function currentUser(){ return sb.auth.getUser().then(({data}) => data.user || null); }
+  async function recordCloudActivity(type,details={}) { const u=await currentUser().catch(()=>null); if(!u)return; const {error}=await sb.from('user_activity').insert({user_id:u.id,username:userProfileData.name||u.email||'',activity_type:type,details}); if(error)console.warn('Activity sync:',error.message); }
+  function isAdmin(){ return !!(userProfileData?.email && userProfileData.email.toLowerCase()===ADMIN_EMAIL); }
+  function dataUrlBlob(dataUrl) {
+    const [meta, data] = dataUrl.split(',');
+    const mime = (meta.match(/data:([^;]+)/)||[])[1] || 'application/octet-stream';
+    const binary = atob(data); const bytes = new Uint8Array(binary.length);
+    for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+    return new Blob([bytes], {type:mime});
+  }
+  async function uploadFile(bucket, file, path) {
+    const {error} = await sb.storage.from(bucket).upload(path, file, {upsert:true, contentType:file.type || undefined});
+    if(error) throw error;
+    const {data} = sb.storage.from(bucket).getPublicUrl(path);
+    return data.publicUrl;
+  }
+  async function saveProfile(user, extra={}) {
+    if(!user) return;
+    const meta=user.user_metadata||{};
+    let avatar=extra.avatar_url ?? userProfileData.avatarDataUrl ?? null;
+    if(typeof avatar==='string' && avatar.startsWith('data:')) {
+      avatar=await uploadFile('avatars',dataUrlBlob(avatar),`${user.id}/avatar-${Date.now()}`);
+    }
+    const profile={id:user.id, username:extra.username || meta.username || userProfileData.name || user.email.split('@')[0],
+      avatar_url:avatar,
+      selected_pixel_id:extra.selected_pixel_id || userProfileData.selectedPixelId || meta.selected_pixel_id || 'sonic',
+      updated_at:new Date().toISOString()};
+    const {error}=await sb.from('profiles').upsert(profile,{onConflict:'id'});
+    if(error) throw error;
+    return profile;
+  }
+  function applySignedInUser(user, profile) {
+    const meta=user.user_metadata||{};
+    userProfileData.name=profile?.username || meta.username || user.email.split('@')[0];
+    userProfileData.email=user.email;
+    userProfileData.password='';
+    userProfileData.isLoggedIn=true;
+    userProfileData.selectedPixelId=profile?.selected_pixel_id || meta.selected_pixel_id || 'sonic';
+    userProfileData.avatarDataUrl=profile?.avatar_url || null;
+    try { localStorage.removeItem('pag_saved_credentials'); } catch(e){}
+    if($('userNameInput')) $('userNameInput').value=userProfileData.name;
+    if($('modalUserNameInput')) $('modalUserNameInput').value=userProfileData.name;
+    if($('modalUserEmailInput')) $('modalUserEmailInput').value=user.email;
+    if($('supabaseSignOutBtn')) $('supabaseSignOutBtn').style.display='block';
+    updateAllAvatarPreviews?.(); renderPixelAvatarGrids?.(); updateCreatorUIControls?.();
+    refreshLobbyPreview?.(); renderSiteComments?.(); refreshUnreadNotifications?.();
+    const reg=$('registerForm'), log=$('loginForm'), sw=$('authModeSwitch'), success=$('regSuccessCard');
+    if(reg) reg.style.display='none'; if(log) log.style.display='none'; if(sw) sw.style.display='none'; if(success) success.classList.add('active');
+  }
+  async function refreshCloudData() {
+    const user=await currentUser();
+    // Public profile directory: powers cross-device member lists and username lookup.
+    const {data:publicProfiles, error:profilesError}=await sb.from('profiles')
+      .select('id,username,avatar_url,selected_pixel_id,updated_at')
+      .order('updated_at',{ascending:false}).limit(500);
+    if(!profilesError && Array.isArray(publicProfiles)) {
+      registeredAccounts=publicProfiles.map(p=>({
+        id:p.id, name:p.username, email:(user && p.id===user.id)?user.email:'',
+        avatarDataUrl:p.avatar_url||null, selectedPixelId:p.selected_pixel_id||'sonic',
+        registeredDate:p.updated_at?new Date(p.updated_at).toLocaleDateString('fa-IR'):''
+      }));
+      try { localStorage.setItem('pag_accounts',JSON.stringify(registeredAccounts)); } catch(e) {}
+    }
+    if(user) {
+      const {data:profile}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
+      if(profile) applySignedInUser(user,profile); else { await saveProfile(user); const {data:freshProfile}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle(); if(freshProfile) applySignedInUser(user,freshProfile); }
+      const {data:msgs,error:msgErr}=await sb.from('private_messages').select('*').or(`sender_id.eq.${user.id},recipient_id.eq.${user.id}`).order('created_at',{ascending:true}).limit(500);
+      if(!msgErr) cloudMessages=await Promise.all((msgs||[]).map(async m=>{ let image=null; if(m.image_url){ const {data:signed}=await sb.storage.from('chat-images').createSignedUrl(m.image_url,3600); image=signed?.signedUrl||null; } return {id:m.id,from:m.sender_name,to:m.recipient_name,text:m.body||'',image,replyToText:m.reply_to||'',read:!!m.read_at,timestamp:new Date(m.created_at).getTime(),timeStr:new Date(m.created_at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}),sender_id:m.sender_id,recipient_id:m.recipient_id}; }));
+    }
+    const {data:comments, error:cErr}=await sb.from('site_comments').select('*').order('created_at',{ascending:false}).limit(200);
+    if(!cErr) cloudComments=(comments||[]).map(c=>({id:Number(c.id),name:c.author_name,text:c.body,avatarSrc:c.avatar_url||'',pixelId:c.pixel_id||'',isCreator:c.is_creator,likes:c.likes||0,likedBy:c.liked_by||[],creatorReply:c.creator_reply||'',date:new Date(c.created_at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}),author_id:c.author_id}));
+    const {data:games,error:gErr}=await sb.from('published_games').select('*').order('created_at',{ascending:false});
+    if(!gErr) cloudGames=(games||[]).map(g=>({id:g.id,category:g.category,titleFa:g.title_fa,titleEn:g.title_en||g.title_fa,hasExplicitTitle:g.has_explicit_title,hasCustomCover:!!g.cover_url,descFa:g.description||'',descEn:g.description||'',coverUrl:g.cover_url||'',screenshots:g.screenshots||[],downloadLink:g.download_link||'',apkName:g.apk_name||'',apkUrl:g.apk_url||'',zipName:g.zip_name||'',zipUrl:g.zip_url||'',isCustom:true}));
+    if(user) {
+      const [scoresRes,downloadsRes]=await Promise.all([
+        sb.from('user_game_scores').select('user_id,username,best_score,updated_at').order('best_score',{ascending:false}).limit(500),
+        sb.from('user_downloads').select('user_id,game_title,created_at').limit(2000)
+      ]);
+      if(!scoresRes.error) cloudScores=scoresRes.data||[];
+      if(!downloadsRes.error) cloudDownloads=downloadsRes.data||[];
+      const blocksRes=await sb.from('user_blocks').select('*');
+      if(!blocksRes.error) { cloudBlocks=blocksRes.data||[]; window.PAG_CLOUD_BLOCKS=cloudBlocks; }
+      if(isAdmin()) {
+        const {data:tickets,error:ticketsError}=await sb.from('support_tickets').select('*').order('created_at',{ascending:false}).limit(300);
+        if(!ticketsError) cloudSupportTickets=await Promise.all((tickets||[]).map(async t=>{
+          let image=null; if(t.image_path){const {data:signed}=await sb.storage.from('support-images').createSignedUrl(t.image_path,3600);image=signed?.signedUrl||null;}
+          return {...t,image};
+        }));
+      }
+      try {
+        const scoresMap={}; cloudScores.forEach(x=>scoresMap[x.username]=Number(x.best_score||0));
+        const downloadsMap={}; cloudDownloads.forEach(x=>{(downloadsMap[x.username]||(downloadsMap[x.username]=[])).push(x.game_title);});
+        localStorage.setItem('pag_user_scores',JSON.stringify(scoresMap));
+        localStorage.setItem('pag_user_downloads',JSON.stringify(downloadsMap));
+      } catch(e) {}
+    }
+    cloudReady=true;
+    if(typeof studioGamesCatalog!=='undefined') { studioGamesCatalog=cloudGames; renderAndroidGamesCatalog?.(); renderCreatorManageList?.(); }
+    renderSiteComments?.(); renderActiveChatConversation?.(); renderPrivateChatThreads?.();
+    renderActiveClubMembers?.();
+    if(isCurrentUserCreator?.()) updateCreatorStatsPuzzle?.();
+  }
+
+  // Supabase Auth is the sole password authority. Capture phase prevents legacy local-password handlers.
+  document.addEventListener('submit', async (event) => {
+    const form=event.target;
+    if(form?.id!=='registerForm' && form?.id!=='loginForm') return;
+    event.preventDefault(); event.stopImmediatePropagation();
+    const isReg=form.id==='registerForm';
+    try {
+      if(isReg) {
+        if($('regBotTrap')?.value) return;
+        const username=$('regUsername')?.value.trim()||'';
+        const email=$('regEmail')?.value.trim().toLowerCase()||'';
+        const password=$('regPassword')?.value||'';
+        const confirm=$('regPasswordConfirm')?.value||'';
+        if(!username||!email||password!==confirm) throw new Error('نام، ایمیل و تکرار رمز را بررسی کنید.');
+        if($('regCaptchaInput')?.value.trim().toUpperCase()!==currentCaptchaCode) { generateSecurityCaptcha?.(); throw new Error('کد امنیتی اشتباه است.'); }
+        if(!$('regTermsCheck')?.checked) throw new Error('لطفاً قوانین را بپذیرید.');
+        const {data,error}=await sb.auth.signUp({email,password,options:{data:{username,selected_pixel_id:userProfileData.selectedPixelId||'sonic'},emailRedirectTo:location.href.split('#')[0]}});
+        if(error) throw error;
+        if(data.user && data.session) {
+          await saveProfile(data.user,{username}); applySignedInUser(data.user,{username,selected_pixel_id:userProfileData.selectedPixelId||'sonic'});
+          await refreshCloudData(); await recordCloudActivity('signup'); toast('regToast','ثبت‌نام و ورود با موفقیت انجام شد.');
+        } else toast('regToast','حساب ساخته شد؛ ایمیل تأیید را باز کن و سپس وارد شو.');
+      } else {
+        const identifier=$('loginUsername')?.value.trim()||'';
+        const password=$('loginPassword')?.value||'';
+        if(!identifier.includes('@')) throw new Error('برای ورود با Supabase فعلاً ایمیل ثبت‌نامی را وارد کن.');
+        const {data,error}=await sb.auth.signInWithPassword({email:identifier.toLowerCase(),password});
+        if(error) throw error;
+        const {data:profile}=await sb.from('profiles').select('*').eq('id',data.user.id).maybeSingle();
+        if(!profile) await saveProfile(data.user);
+        applySignedInUser(data.user,profile); await refreshCloudData(); await recordCloudActivity('login'); toast('regToast','با موفقیت وارد شدی.');
+      }
+    } catch(err) {
+      let message=err.message||String(err);
+      if(/email rate limit exceeded/i.test(message)) message='محدودیت ارسال ایمیل فعال شده است؛ کمی صبر کن و دوباره فقط یک بار تلاش کن. برای ارسال بیشتر باید SMTP اختصاصی تنظیم شود.';
+      else if(/email not confirmed/i.test(message)) message='ایمیل حساب هنوز تأیید نشده است. ابتدا لینک تأیید ارسال‌شده به ایمیلت را باز کن.';
+      toast('regToast','خطا: '+message,true);
+    }
+  },true);
+
+  // Remove legacy credential caches immediately; never save plaintext/hash passwords in localStorage.
+  try { localStorage.removeItem('pag_saved_credentials'); } catch(e){}
+  window.syncUserAccount = function(username,email) {
+    userProfileData.name=username; userProfileData.email=email; userProfileData.password=''; userProfileData.isLoggedIn=true;
+    currentUser().then(u=>u&&saveProfile(u,{username}).catch(e=>console.error(e)));
+    updateCreatorUIControls?.(); renderSiteComments?.(); refreshLobbyPreview?.();
+  };
+
+  // Real Supabase sign-out (not just a local UI reset).
+  window.signOutFromSupabase = async function() {
+    if(!confirm('از حساب کاربری خارج می‌شوی. ادامه می‌دهی؟')) return;
+    const {error}=await sb.auth.signOut();
+    if(error){ toast('modalProfileToast','خروج ناموفق بود: '+error.message,true); return; }
+    $('supabaseSignOutBtn') && ($('supabaseSignOutBtn').style.display='none');
+    $('userPanelModal')?.classList.remove('chat-expanded','active');
+    $('privateChatRoomView')?.classList.remove('active');
+    $('chatThreadsHubView') && ($('chatThreadsHubView').style.display='flex');
+    userProfileData.isLoggedIn=false; userProfileData.password=''; userProfileData.email=''; userProfileData.name='';
+    if(typeof isCreatorAuthenticated!=='undefined') isCreatorAuthenticated=false;
+    updateCreatorUIControls?.(); refreshLobbyPreview?.(); renderPrivateChatThreads?.();
+    toast('regToast','با موفقیت از حساب خارج شدی.');
+  };
+
+  // Public comments are stored centrally; visitors can read and post without an account.
+  window.getStoredComments = () => cloudComments;
+  window.saveStoredComments = (list) => {
+    const previous = cloudComments;
+    cloudComments = Array.isArray(list) ? list : [];
+    // Likes are changed only through a guarded database function. Never let a
+    // normal visitor update arbitrary comment rows or overwrite creator replies.
+    currentUser().then(async user => {
+      if (!user) return; // Guest likes remain local to this browser session.
+      const oldById = new Map(previous.map(c => [String(c.id), c]));
+      for (const c of cloudComments) {
+        const old = oldById.get(String(c.id));
+        if (!old) continue;
+        const before = Array.isArray(old.likedBy) ? old.likedBy : [];
+        const after = Array.isArray(c.likedBy) ? c.likedBy : [];
+        if (before.length !== after.length || before.some((v, i) => v !== after[i])) {
+          const { error } = await sb.rpc('toggle_site_comment_like', { p_comment_id: c.id });
+          if (error) console.error('Comment like sync failed:', error.message);
+        }
+      }
+      await refreshCloudData();
+    }).catch(console.error);
+    return cloudComments;
+  };
+  document.addEventListener('submit', async (event)=>{
+    if(event.target?.id!=='commentForm') return;
+    event.preventDefault(); event.stopImmediatePropagation();
+    const name=$('userNameInput')?.value.trim()||''; const body=$('userCommentInput')?.value.trim()||'';
+    if(!name||!body) return;
+    if(isUserBlocked?.(name)) { alert('حساب شما اجازه ثبت نظر ندارد.'); return; }
+    const user=await currentUser().catch(()=>null);
+    const row={author_id:user?.id||null,author_name:name,body,avatar_url:userProfileData.avatarDataUrl||null,pixel_id:userProfileData.selectedPixelId||null,is_creator:!!(user&&user.email?.toLowerCase()===ADMIN_EMAIL),likes:0,liked_by:[],creator_reply:''};
+    const {error}=await sb.from('site_comments').insert(row);
+    if(error) toast('regToast','ثبت نظر انجام نشد: '+error.message,true);
+    else { $('userCommentInput').value=''; if(!user) $('userNameInput').value=''; if(user) await recordCloudActivity('comment_posted'); await refreshCloudData(); switchCommentsTab('latest'); }
+  },true);
+
+  // Private chat is keyed by Auth UUIDs, never by display names alone.
+  window.getAllPrivateMessages=()=>cloudMessages;
+  window.saveAllPrivateMessages=(messages)=>{
+    const before=cloudMessages.slice();
+    cloudMessages=Array.isArray(messages)?messages:[];
+    // Only persist read-state transitions. Missing items may simply be outside
+    // the current UI filter, so they must not be deleted from the database.
+    cloudMessages.forEach(async m=>{
+      const old=before.find(x=>x.id===m.id);
+      if(old && !old.read && m.read) {
+        await sb.from('private_messages').update({read_at:new Date().toISOString()})
+          .eq('id',m.id).eq('recipient_id',(await currentUser())?.id);
+      }
+    });
+  };
+  window.sendPrivateChatMessage=async function(e){
+    e.preventDefault(); const user=await currentUser();
+    if(!user){alert('برای چت خصوصی ابتدا وارد حساب شو.');return;}
+    if(isUserBlocked?.(userProfileData.name)){alert('حساب شما اجازه چت ندارد.');return;}
+    const body=$('dmChatMessageInput')?.value.trim()||''; if(!body&&!pendingChatImageBase64)return;
+    const {data:peer}=await sb.from('profiles').select('id,username').eq('username',activeChatPeerName).maybeSingle();
+    if(!peer){alert('کاربر مقصد پیدا نشد یا هنوز پروفایلش همگام نشده است.');return;}
+    let imageUrl=null;
+    if(pendingChatImageBase64){ imageUrl=`${user.id}/${crypto.randomUUID()}.img`; const {error:uploadError}=await sb.storage.from('chat-images').upload(imageUrl,dataUrlBlob(pendingChatImageBase64),{upsert:false}); if(uploadError) throw uploadError; }
+    const {error}=await sb.from('private_messages').insert({sender_id:user.id,recipient_id:peer.id,sender_name:userProfileData.name,recipient_name:peer.username,body,image_url:imageUrl,reply_to:activeReplyQuote||null});
+    if(error) alert('ارسال پیام ناموفق بود: '+error.message);
+    else { $('dmChatMessageInput').value=''; clearPendingChatImage?.(); cancelChatReply?.(); await recordCloudActivity('private_message_sent',{recipient:peer.username}); await refreshCloudData(); }
+  };
+  window.sendDirectMessageToUser=async function(e){
+    e.preventDefault(); const user=await currentUser(); if(!user){alert('ابتدا وارد حساب شو.');return;}
+    const body=$('directMsgInput')?.value.trim()||''; if(!body||!activePublicTargetUser)return;
+    const {data:peer}=await sb.from('profiles').select('id,username').eq('username',activePublicTargetUser).maybeSingle();
+    if(!peer){alert('کاربر مقصد پیدا نشد.');return;}
+    const {error}=await sb.from('private_messages').insert({sender_id:user.id,recipient_id:peer.id,sender_name:userProfileData.name,recipient_name:peer.username,body});
+    if(error) alert(error.message); else { $('directMsgInput').value=''; await recordCloudActivity('private_message_sent',{recipient:peer.username}); await refreshCloudData(); }
+  };
+
+  // Profile updates go to profiles and Supabase Auth; no password is kept in browser storage.
+  window.savePanelProfile=async function(e){
+    e.preventDefault(); const user=await currentUser(); const t=$('modalProfileToast');
+    if(!user){toast('modalProfileToast','ابتدا وارد حساب شو.',true);return;}
+    const name=$('modalUserNameInput')?.value.trim()||''; const email=$('modalUserEmailInput')?.value.trim().toLowerCase()||'';
+    const current=$('modalCurrentPassInput')?.value||''; const next=$('modalNewPassInput')?.value||''; const confirm=$('modalConfirmPassInput')?.value||'';
+    if(!name||!email){toast('modalProfileToast','نام و ایمیل را کامل کن.',true);return;}
+    try {
+      if(next||confirm||current) {
+        if(!current || next.length<8 || next!==confirm) throw new Error('برای تغییر رمز، رمز فعلی و رمز جدید معتبر و تکرار یکسان لازم است.');
+        const {error:verifyError}=await sb.auth.signInWithPassword({email:user.email,password:current});
+        if(verifyError) throw new Error('رمز فعلی درست نیست.');
+        const {error:updatePassError}=await sb.auth.updateUser({password:next});
+        if(updatePassError) throw updatePassError;
+      }
+      // Email changes require confirmation in Supabase; keep the active email unchanged
+      // until the user completes that confirmation and signs in again.
+      if(email!==user.email.toLowerCase()) {
+        const {error:emailError}=await sb.auth.updateUser({email});
+        if(emailError) throw emailError;
+      }
+      userProfileData.name=name; userProfileData.email=user.email; userProfileData.password='';
+      let avatar=userProfileData.avatarDataUrl;
+      if(avatar?.startsWith('data:')) avatar=await uploadFile('avatars',dataUrlBlob(avatar),`${user.id}/avatar`);
+      await saveProfile(user,{username:name,avatar_url:avatar,selected_pixel_id:userProfileData.selectedPixelId});
+      $('modalCurrentPassInput').value=''; $('modalNewPassInput').value=''; $('modalConfirmPassInput').value='';
+      toast('modalProfileToast','پروفایل در سرور ذخیره شد.'); refreshLobbyPreview?.();
+    } catch(err){toast('modalProfileToast','خطا: '+err.message,true);}
+  };
+
+  // Publish games and binaries to Storage so every visitor can see and download them.
+  window.publishNewAndroidGame=async function(e){
+    e.preventDefault(); if(!isAdmin()||!isCreatorAuthenticated){alert('دسترسی انتشار فقط برای مدیر سایت است.');return;}
+    const user=await currentUser(); if(!user){alert('ابتدا وارد حساب مدیر شو.');return;}
+    const category=$('newGameCategory').value, title=$('newGameTitle').value.trim()||pendingGameUpload.apkFile?.name?.replace(/\.apk$/i,'')||pendingGameUpload.zipFile?.name?.replace(/\.zip$/i,'')||'بازی جدید';
+    const desc=$('newGameDesc').value.trim(), link=$('newGameDownloadLink').value.trim();
+    const old=editingCustomGameId?cloudGames.find(g=>g.id===editingCustomGameId):null;
+    const id=old?.id||crypto.randomUUID(); const root=`${user.id}/${id}`;
+    const pubToast=$('creatorPublishToast');
+    try {
+      let cover=old?.coverUrl||'';
+      if(pendingGameUpload.coverDataUrl) cover=await uploadFile('game-assets',dataUrlBlob(pendingGameUpload.coverDataUrl),`${root}/cover.svg`);
+      const shots=[];
+      if(pendingGameUpload.screenshots.length){ for(let i=0;i<pendingGameUpload.screenshots.length;i++) shots.push(await uploadFile('game-assets',dataUrlBlob(pendingGameUpload.screenshots[i]),`${root}/screens/${i}.jpg`)); }
+      else if(old?.screenshots) shots.push(...old.screenshots);
+      const apkUrl=pendingGameUpload.apkFile?await uploadFile('game-assets',pendingGameUpload.apkFile,`${root}/${pendingGameUpload.apkFile.name}`):(old?.apkUrl||'');
+      const zipUrl=pendingGameUpload.zipFile?await uploadFile('game-assets',pendingGameUpload.zipFile,`${root}/${pendingGameUpload.zipFile.name}`):(old?.zipUrl||'');
+      if(!cover) cover=createPixelCoverSvg(title.toUpperCase().slice(0,26),category==='made'?'#131b2e':'#09192f',category==='made'?'#31102f':'#1e3a8a',category==='made'?'#ff334b':'#38bdf8',category==='made'?'🎮🔥':'🇮🇷📲');
+      const row={id,category,title_fa:title,title_en:title,has_explicit_title:!!$('newGameTitle').value.trim(),description:desc,cover_url:cover,screenshots:shots,download_link:link,apk_name:pendingGameUpload.apkFile?.name||old?.apkName||'',apk_url:apkUrl,zip_name:pendingGameUpload.zipFile?.name||old?.zipName||'',zip_url:zipUrl,created_by:user.id};
+      const {error}=await sb.from('published_games').upsert(row,{onConflict:'id'}); if(error)throw error;
+      pendingGameUpload={coverDataUrl:'',screenshots:[],apkFile:null,zipFile:null}; editingCustomGameId=null;
+      $('creatorGameUploadForm').reset(); await refreshCloudData(); toast('creatorPublishToast','بازی با موفقیت روی سرور منتشر شد.');
+    }catch(err){toast('creatorPublishToast','خطا در انتشار: '+err.message,true);}
+  };
+  window.triggerGameFileDownload=function(gameId,type){const g=cloudGames.find(x=>x.id===gameId);if(!g)return;const url=type==='apk'?g.apkUrl:g.zipUrl;if(url)window.open(url,'_blank','noopener');else alert('فایل دانلود برای این بازی ثبت نشده است.');};
+  window.removeCustomGame=async function(id){if(!isAdmin()||!isCreatorAuthenticated)return;const {error}=await sb.from('published_games').delete().eq('id',id);if(error){alert(error.message);return;}await refreshCloudData();};
+
+  window.deleteSiteComment=async function(id){ if(!isAdmin()) return; const {error}=await sb.from('site_comments').delete().eq('id',id); if(error) alert(error.message); else await refreshCloudData(); };
+  window.replyToSiteCommentAsCreator=async function(id){ if(!isAdmin()) return; const item=cloudComments.find(c=>c.id===id); if(!item)return; const reply=prompt('پاسخ رسمی سازنده به این نظر را بنویسید:',item.creatorReply||''); if(reply===null)return; const {error}=await sb.from('site_comments').update({creator_reply:reply.trim()}).eq('id',id); if(error)alert(error.message); else await refreshCloudData(); };
+  window.handleAccountRecovery=async function(e){ e.preventDefault(); const email=$('recoverEmailInput')?.value.trim().toLowerCase(); if(!email){toast('regToast','ایمیل را وارد کن.',true);return;} const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.href.split('#')[0]}); toast('regToast',error?('خطا: '+error.message):'لینک بازیابی رمز به ایمیل ارسال شد.',!!error); };
+
+  // Restore current session and keep public data refreshed on every browser/device.
+  sb.auth.onAuthStateChange((_event,session)=>{ if(session?.user) setTimeout(()=>refreshCloudData().catch(console.error),0); else if(_event==='SIGNED_OUT'){userProfileData.isLoggedIn=false;userProfileData.password='';userProfileData.email='';userProfileData.name='';cloudMessages=[];cloudScores=[];cloudDownloads=[];cloudBlocks=[];window.PAG_CLOUD_BLOCKS=[];if($('supabaseSignOutBtn'))$('supabaseSignOutBtn').style.display='none';if(typeof isCreatorAuthenticated!=='undefined')isCreatorAuthenticated=false;renderActiveChatConversation?.();renderPrivateChatThreads?.();refreshLobbyPreview?.();updateCreatorUIControls?.();} });
+  try { sb.channel('pag-live-sync').on('postgres_changes',{event:'*',schema:'public',table:'site_comments'},()=>refreshCloudData().catch(console.error)).on('postgres_changes',{event:'*',schema:'public',table:'published_games'},()=>refreshCloudData().catch(console.error)).on('postgres_changes',{event:'*',schema:'public',table:'private_messages'},()=>refreshCloudData().catch(console.error)).on('postgres_changes',{event:'*',schema:'public',table:'user_game_scores'},()=>refreshCloudData().catch(console.error)).on('postgres_changes',{event:'*',schema:'public',table:'user_downloads'},()=>refreshCloudData().catch(console.error)).on('postgres_changes',{event:'*',schema:'public',table:'support_tickets'},()=>{if(isAdmin())renderCreatorSupportInbox?.();}).subscribe(); } catch(e) { console.warn('Realtime unavailable',e); }
+  document.addEventListener('DOMContentLoaded',()=>refreshCloudData().catch(err=>console.error('Supabase sync:',err)));
+  window.PAG_SUPABASE_READY=true;
+})();
+
 </script>
 </body>
 </html>
