@@ -4306,6 +4306,25 @@
 
                 <div class="status-toast" id="creatorPublishToast"></div>
 
+                <!-- Cloud news manager: changes are stored in Supabase, not in this browser -->
+                <div style="margin-top:18px;padding:14px;border:1px solid rgba(56,189,248,.35);border-radius:14px;background:rgba(15,23,42,.72);">
+                    <h3 style="color:#7dd3fc;margin:0 0 10px;font-size:1rem;">📰 مدیریت اخبار و اطلاعیه‌های سایت</h3>
+                    <form id="creatorNewsForm" onsubmit="publishSiteNews(event)" style="display:flex;flex-direction:column;gap:9px;">
+                        <input type="hidden" id="newsEditId">
+                        <input id="newsTitleFa" class="comment-input" maxlength="180" placeholder="عنوان خبر (فارسی)" required>
+                        <textarea id="newsBodyFa" class="comment-textarea" maxlength="6000" placeholder="متن خبر (فارسی)" required style="min-height:90px;"></textarea>
+                        <input id="newsTitleEn" class="comment-input" maxlength="180" placeholder="News title (English) — optional" dir="ltr">
+                        <textarea id="newsBodyEn" class="comment-textarea" maxlength="6000" placeholder="News body (English) — optional" dir="ltr" style="min-height:75px;"></textarea>
+                        <select id="newsCategory" class="comment-input"><option value="news">خبر</option><option value="update">آپدیت</option><option value="notice">اطلاعیه</option></select>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="submit" class="submit-btn cyber-blue-btn" style="flex:1;">📢 انتشار خبر برای همه کاربران</button>
+                            <button type="button" class="submit-btn" onclick="resetSiteNewsForm()" style="background:#475569;">پاک کردن فرم</button>
+                        </div>
+                    </form>
+                    <div class="status-toast" id="creatorNewsToast"></div>
+                    <div id="creatorNewsManageList" class="creator-manage-list" style="margin-top:10px;"></div>
+                </div>
+
                 <!-- Creator-only list to delete any uploaded games -->
                 <div class="creator-manage-list" id="creatorUploadedManageList"></div>
             </div>
@@ -4773,15 +4792,17 @@
         <!-- 4. News -->
         <div class="gaming-box">
             <h2 class="section-title" id="newsTitle">📢 اخبار و آپدیت‌های اندروید</h2>
-            <div class="news-item">
-                <div class="news-date" id="n1Date">آپدیت جدید • 2026</div>
-                <div class="news-title" id="n1Title">شروع مراحل پایانی فارسی‌سازی بازی‌های اندروید</div>
-                <div class="news-desc" id="n1Desc">فونت‌ها و منوهای فارسی با بالاترین کیفیت فقط برای گوشی‌های اندرویدی بهینه‌سازی شدند.</div>
-            </div>
-            <div class="news-item" style="margin-bottom: 0;">
-                <div class="news-date" id="n2Date">اطلاعیه • 2026</div>
-                <div class="news-title" id="n2Title">افتتاح بخش ثبت‌نام تسترهای اندروید</div>
-                <div class="news-desc" id="n2Desc">کاربران ثبت‌نام‌شده می‌توانند امکانات ویژه پنل کاربری و بازی‌های جدید را زودتر تجربه کنند.</div>
+            <div id="newsFeed">
+                <div class="news-item">
+                    <div class="news-date" id="n1Date">آپدیت جدید • 2026</div>
+                    <div class="news-title" id="n1Title">شروع مراحل پایانی فارسی‌سازی بازی‌های اندروید</div>
+                    <div class="news-desc" id="n1Desc">فونت‌ها و منوهای فارسی با بالاترین کیفیت فقط برای گوشی‌های اندرویدی بهینه‌سازی شدند.</div>
+                </div>
+                <div class="news-item" style="margin-bottom: 0;">
+                    <div class="news-date" id="n2Date">اطلاعیه • 2026</div>
+                    <div class="news-title" id="n2Title">افتتاح بخش ثبت‌نام تسترهای اندروید</div>
+                    <div class="news-desc" id="n2Desc">کاربران ثبت‌نام‌شده می‌توانند امکانات ویژه پنل کاربری و بازی‌های جدید را زودتر تجربه کنند.</div>
+                </div>
             </div>
         </div>
 
@@ -10563,6 +10584,8 @@ Platform: Android Only`;
   let cloudComments = [];
   let cloudMessages = [];
   let cloudGames = [];
+  let cloudNews = [];
+  let cloudNewsLoaded = false;
   let cloudScores = [];
   let cloudDownloads = [];
   let cloudBlocks = [];
@@ -10577,11 +10600,15 @@ Platform: Android Only`;
   async function recordCloudActivity(type,details={}) { const u=await currentUser().catch(()=>null); if(!u)return; const {error}=await sb.from('user_activity').insert({user_id:u.id,username:userProfileData.name||u.email||'',activity_type:type,details}); if(error)console.warn('Activity sync:',error.message); }
   function isAdmin(){ return !!(userProfileData?.email && userProfileData.email.toLowerCase()===ADMIN_EMAIL); }
   function dataUrlBlob(dataUrl) {
-    const [meta, data] = dataUrl.split(',');
-    const mime = (meta.match(/data:([^;]+)/)||[])[1] || 'application/octet-stream';
-    const binary = atob(data); const bytes = new Uint8Array(binary.length);
-    for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
-    return new Blob([bytes], {type:mime});
+    const comma=dataUrl.indexOf(','); if(comma<0) throw new Error('فرمت فایل تصویری معتبر نیست.');
+    const meta=dataUrl.slice(0,comma), data=dataUrl.slice(comma+1);
+    const mime=(meta.match(/data:([^;]+)/)||[])[1]||'application/octet-stream';
+    if(/;base64/i.test(meta)){
+      const binary=atob(data); const bytes=new Uint8Array(binary.length);
+      for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+      return new Blob([bytes],{type:mime});
+    }
+    return new Blob([decodeURIComponent(data)],{type:mime});
   }
   async function uploadFile(bucket, file, path) {
     const {error} = await sb.storage.from(bucket).upload(path, file, {upsert:true, contentType:file.type || undefined});
@@ -10646,6 +10673,8 @@ Platform: Android Only`;
     if(!cErr) cloudComments=(comments||[]).map(c=>({id:Number(c.id),name:c.author_name,text:c.body,avatarSrc:c.avatar_url||'',pixelId:c.pixel_id||'',isCreator:c.is_creator,likes:c.likes||0,likedBy:c.liked_by||[],creatorReply:c.creator_reply||'',date:new Date(c.created_at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}),author_id:c.author_id}));
     const {data:games,error:gErr}=await sb.from('published_games').select('*').order('created_at',{ascending:false});
     if(!gErr) cloudGames=(games||[]).map(g=>({id:g.id,category:g.category,titleFa:g.title_fa,titleEn:g.title_en||g.title_fa,hasExplicitTitle:g.has_explicit_title,hasCustomCover:!!g.cover_url,descFa:g.description||'',descEn:g.description||'',coverUrl:g.cover_url||'',screenshots:g.screenshots||[],downloadLink:g.download_link||'',apkName:g.apk_name||'',apkUrl:g.apk_url||'',zipName:g.zip_name||'',zipUrl:g.zip_url||'',isCustom:true}));
+    const {data:newsRows,error:newsError}=await sb.from('site_news').select('*').eq('is_published',true).order('created_at',{ascending:false}).limit(100);
+    if(!newsError) { cloudNews=newsRows||[]; cloudNewsLoaded=true; } else if(newsError.code!=='42P01') console.warn('News sync:',newsError.message);
     if(user) {
       const [scoresRes,downloadsRes]=await Promise.all([
         sb.from('user_game_scores').select('user_id,username,best_score,updated_at').order('best_score',{ascending:false}).limit(500),
@@ -10672,7 +10701,7 @@ Platform: Android Only`;
     cloudReady=true;
     if(typeof studioGamesCatalog!=='undefined') { studioGamesCatalog=cloudGames; renderAndroidGamesCatalog?.(); renderCreatorManageList?.(); }
     renderSiteComments?.(); renderActiveChatConversation?.(); renderPrivateChatThreads?.();
-    renderActiveClubMembers?.();
+    renderActiveClubMembers?.(); renderSiteNews(); if(isAdmin()) renderSiteNewsManageList();
     if(isCurrentUserCreator?.()) updateCreatorStatsPuzzle?.();
   }
 
@@ -10843,7 +10872,7 @@ Platform: Android Only`;
     } catch(err){toast('modalProfileToast','خطا: '+err.message,true);}
   };
 
-  // Publish games and binaries to Storage so every visitor can see and download them.
+  // Publish games and binaries to Supabase Storage; the database stores only public URLs/metadata.
   window.publishNewAndroidGame=async function(e){
     e.preventDefault(); if(!isAdmin()||!isCreatorAuthenticated){alert('دسترسی انتشار فقط برای مدیر سایت است.');return;}
     const user=await currentUser(); if(!user){alert('ابتدا وارد حساب مدیر شو.');return;}
@@ -10852,23 +10881,78 @@ Platform: Android Only`;
     const old=editingCustomGameId?cloudGames.find(g=>g.id===editingCustomGameId):null;
     const id=old?.id||crypto.randomUUID(); const root=`${user.id}/${id}`;
     const pubToast=$('creatorPublishToast');
+    const safeName=(name)=>String(name||'file').replace(/[^\w.\-\u0600-\u06FF]+/g,'_').slice(-120);
     try {
+      for(const f of [pendingGameUpload.apkFile,pendingGameUpload.zipFile]) if(f && f.size>512*1024*1024) throw new Error('حجم فایل نباید بیشتر از ۵۱۲ مگابایت باشد.');
       let cover=old?.coverUrl||'';
-      if(pendingGameUpload.coverDataUrl) cover=await uploadFile('game-assets',dataUrlBlob(pendingGameUpload.coverDataUrl),`${root}/cover.svg`);
-      const shots=[];
-      if(pendingGameUpload.screenshots.length){ for(let i=0;i<pendingGameUpload.screenshots.length;i++) shots.push(await uploadFile('game-assets',dataUrlBlob(pendingGameUpload.screenshots[i]),`${root}/screens/${i}.jpg`)); }
-      else if(old?.screenshots) shots.push(...old.screenshots);
-      const apkUrl=pendingGameUpload.apkFile?await uploadFile('game-assets',pendingGameUpload.apkFile,`${root}/${pendingGameUpload.apkFile.name}`):(old?.apkUrl||'');
-      const zipUrl=pendingGameUpload.zipFile?await uploadFile('game-assets',pendingGameUpload.zipFile,`${root}/${pendingGameUpload.zipFile.name}`):(old?.zipUrl||'');
-      if(!cover) cover=createPixelCoverSvg(title.toUpperCase().slice(0,26),category==='made'?'#131b2e':'#09192f',category==='made'?'#31102f':'#1e3a8a',category==='made'?'#ff334b':'#38bdf8',category==='made'?'🎮🔥':'🇮🇷📲');
-      const row={id,category,title_fa:title,title_en:title,has_explicit_title:!!$('newGameTitle').value.trim(),description:desc,cover_url:cover,screenshots:shots,download_link:link,apk_name:pendingGameUpload.apkFile?.name||old?.apkName||'',apk_url:apkUrl,zip_name:pendingGameUpload.zipFile?.name||old?.zipName||'',zip_url:zipUrl,created_by:user.id};
+      if(pendingGameUpload.coverDataUrl) cover=await uploadFile('game-assets',dataUrlBlob(pendingGameUpload.coverDataUrl),`${root}/cover-${Date.now()}.img`);
+      if(!cover || cover.startsWith('data:')) {
+        const svg=createPixelCoverSvg(title.toUpperCase().slice(0,26),category==='made'?'#131b2e':'#09192f',category==='made'?'#31102f':'#1e3a8a',category==='made'?'#ff334b':'#38bdf8',category==='made'?'🎮🔥':'🇮🇷📲');
+        cover=await uploadFile('game-assets',dataUrlBlob(svg),`${root}/cover-${Date.now()}.svg`);
+      }
+      let shots=[];
+      if(pendingGameUpload.screenshots.length){ for(let i=0;i<pendingGameUpload.screenshots.length;i++) shots.push(await uploadFile('game-assets',dataUrlBlob(pendingGameUpload.screenshots[i]),`${root}/screens/${Date.now()}-${i}.jpg`)); }
+      else if(old?.screenshots) shots=old.screenshots.slice();
+      const apkName=pendingGameUpload.apkFile?safeName(pendingGameUpload.apkFile.name):(old?.apkName||'');
+      const zipName=pendingGameUpload.zipFile?safeName(pendingGameUpload.zipFile.name):(old?.zipName||'');
+      const apkUrl=pendingGameUpload.apkFile?await uploadFile('game-assets',pendingGameUpload.apkFile,`${root}/${Date.now()}-${apkName}`):(old?.apkUrl||'');
+      const zipUrl=pendingGameUpload.zipFile?await uploadFile('game-assets',pendingGameUpload.zipFile,`${root}/${Date.now()}-${zipName}`):(old?.zipUrl||'');
+      const row={id,category,title_fa:title,title_en:title,has_explicit_title:!!$('newGameTitle').value.trim(),description:desc,cover_url:cover,screenshots:shots,download_link:link,apk_name:apkName,apk_url:apkUrl,zip_name:zipName,zip_url:zipUrl,created_by:user.id,updated_at:new Date().toISOString()};
       const {error}=await sb.from('published_games').upsert(row,{onConflict:'id'}); if(error)throw error;
       pendingGameUpload={coverDataUrl:'',screenshots:[],apkFile:null,zipFile:null}; editingCustomGameId=null;
-      $('creatorGameUploadForm').reset(); await refreshCloudData(); toast('creatorPublishToast','بازی با موفقیت روی سرور منتشر شد.');
+      $('creatorGameUploadForm').reset(); await refreshCloudData(); toast('creatorPublishToast','بازی و فایل‌های آن با موفقیت در فضای ابری منتشر شدند.');
     }catch(err){toast('creatorPublishToast','خطا در انتشار: '+err.message,true);}
   };
+  async function removeStorageFolder(bucket, prefix){
+    const {data,error}=await sb.storage.from(bucket).list(prefix,{limit:100}); if(error) throw error;
+    const files=[];
+    for(const item of (data||[])) {
+      if(item.id===null) await removeStorageFolder(bucket,`${prefix}/${item.name}`);
+      else files.push(`${prefix}/${item.name}`);
+    }
+    if(files.length){const {error:removeError}=await sb.storage.from(bucket).remove(files);if(removeError)throw removeError;}
+  }
   window.triggerGameFileDownload=function(gameId,type){const g=cloudGames.find(x=>x.id===gameId);if(!g)return;const url=type==='apk'?g.apkUrl:g.zipUrl;if(url)window.open(url,'_blank','noopener');else alert('فایل دانلود برای این بازی ثبت نشده است.');};
-  window.removeCustomGame=async function(id){if(!isAdmin()||!isCreatorAuthenticated)return;const {error}=await sb.from('published_games').delete().eq('id',id);if(error){alert(error.message);return;}await refreshCloudData();};
+  window.removeCustomGame=async function(id){if(!isAdmin()||!isCreatorAuthenticated)return;if(!confirm('این بازی و فایل‌های ذخیره‌شده آن حذف شوند؟'))return;const user=await currentUser();const {error}=await sb.from('published_games').delete().eq('id',id);if(error){alert(error.message);return;}try{if(user)await removeStorageFolder('game-assets',`${user.id}/${id}`);}catch(e){console.warn('Game files cleanup:',e.message);}await refreshCloudData();};
+
+  // Public news feed and creator-only CRUD. News content is shared through Supabase.
+  function renderSiteNews(){
+    const host=$('newsFeed'); if(!host || !cloudNewsLoaded) return;
+    host.replaceChildren();
+    if(!cloudNews.length){const empty=document.createElement('div');empty.className='news-desc';empty.textContent=currentLang==='en'?'No published news yet.':'هنوز خبر یا اطلاعیه‌ای منتشر نشده است.';host.append(empty);return;}
+    cloudNews.forEach(item=>{
+      const card=document.createElement('div'); card.className='news-item';
+      const date=document.createElement('div'); date.className='news-date';
+      const kind=({news:'خبر',update:'آپدیت',notice:'اطلاعیه'})[item.category]||'خبر';
+      date.textContent=`${kind} • ${new Date(item.created_at).toLocaleDateString('fa-IR')}`;
+      const title=document.createElement('div'); title.className='news-title'; title.textContent=(currentLang==='en'?(item.title_en||item.title_fa):item.title_fa);
+      const body=document.createElement('div'); body.className='news-desc'; body.textContent=(currentLang==='en'?(item.body_en||item.body_fa):item.body_fa);
+      card.append(date,title,body); host.append(card);
+    });
+  }
+  function renderSiteNewsManageList(){
+    const host=$('creatorNewsManageList'); if(!host)return; host.replaceChildren();
+    cloudNews.forEach(item=>{
+      const row=document.createElement('div'); row.className='creator-manage-item';
+      const label=document.createElement('strong'); label.textContent=item.title_fa; label.style.cssText='color:#fff;flex:1;';
+      const actions=document.createElement('div'); actions.style.cssText='display:flex;gap:6px;';
+      const edit=document.createElement('button'); edit.type='button'; edit.className='delete-uploaded-game-btn'; edit.textContent='✏️ ویرایش'; edit.addEventListener('click',()=>{
+        $('newsEditId').value=item.id;$('newsTitleFa').value=item.title_fa||'';$('newsBodyFa').value=item.body_fa||'';$('newsTitleEn').value=item.title_en||'';$('newsBodyEn').value=item.body_en||'';$('newsCategory').value=item.category||'news';$('creatorNewsForm').scrollIntoView({behavior:'smooth',block:'center'});
+      });
+      const del=document.createElement('button'); del.type='button'; del.className='delete-uploaded-game-btn'; del.textContent='🗑️ حذف'; del.addEventListener('click',()=>deleteSiteNews(item.id));
+      actions.append(edit,del);row.append(label,actions);host.append(row);
+    });
+  }
+  window.resetSiteNewsForm=function(){ $('creatorNewsForm')?.reset(); if($('newsEditId'))$('newsEditId').value=''; };
+  window.publishSiteNews=async function(e){
+    e.preventDefault(); if(!isAdmin()||!isCreatorAuthenticated){toast('creatorNewsToast','دسترسی مدیریت لازم است.',true);return;}
+    const user=await currentUser(); if(!user){toast('creatorNewsToast','ابتدا وارد حساب مدیر شوید.',true);return;}
+    const title=$('newsTitleFa').value.trim(), body=$('newsBodyFa').value.trim(); if(!title||!body){toast('creatorNewsToast','عنوان و متن فارسی را وارد کنید.',true);return;}
+    const id=$('newsEditId').value; const row={title_fa:title,body_fa:body,title_en:$('newsTitleEn').value.trim(),body_en:$('newsBodyEn').value.trim(),category:$('newsCategory').value,is_published:true,created_by:user.id,updated_at:new Date().toISOString()};
+    try {const result=id?await sb.from('site_news').update(row).eq('id',id):await sb.from('site_news').insert(row);if(result.error)throw result.error;resetSiteNewsForm();await refreshCloudData();toast('creatorNewsToast',id?'خبر ویرایش شد.':'خبر برای همه کاربران منتشر شد.');}
+    catch(err){toast('creatorNewsToast','خطا در ذخیره خبر: '+err.message,true);}
+  };
+  window.deleteSiteNews=async function(id){if(!isAdmin()||!isCreatorAuthenticated)return;if(!confirm('این خبر برای همه کاربران حذف شود؟'))return;const {error}=await sb.from('site_news').delete().eq('id',id);if(error){toast('creatorNewsToast','خطا: '+error.message,true);return;}await refreshCloudData();};
 
   window.deleteSiteComment=async function(id){ if(!isAdmin()) return; const {error}=await sb.from('site_comments').delete().eq('id',id); if(error) alert(error.message); else await refreshCloudData(); };
   window.replyToSiteCommentAsCreator=async function(id){ if(!isAdmin()) return; const item=cloudComments.find(c=>c.id===id); if(!item)return; const reply=prompt('پاسخ رسمی سازنده به این نظر را بنویسید:',item.creatorReply||''); if(reply===null)return; const {error}=await sb.from('site_comments').update({creator_reply:reply.trim()}).eq('id',id); if(error)alert(error.message); else await refreshCloudData(); };
@@ -10876,7 +10960,7 @@ Platform: Android Only`;
 
   // Restore current session and keep public data refreshed on every browser/device.
   sb.auth.onAuthStateChange((_event,session)=>{ if(session?.user) setTimeout(()=>refreshCloudData().catch(console.error),0); else if(_event==='SIGNED_OUT'){userProfileData.isLoggedIn=false;userProfileData.password='';userProfileData.email='';userProfileData.name='';cloudMessages=[];cloudScores=[];cloudDownloads=[];cloudBlocks=[];window.PAG_CLOUD_BLOCKS=[];if($('supabaseSignOutBtn'))$('supabaseSignOutBtn').style.display='none';if(typeof isCreatorAuthenticated!=='undefined')isCreatorAuthenticated=false;renderActiveChatConversation?.();renderPrivateChatThreads?.();refreshLobbyPreview?.();updateCreatorUIControls?.();} });
-  try { sb.channel('pag-live-sync').on('postgres_changes',{event:'*',schema:'public',table:'site_comments'},()=>refreshCloudData().catch(console.error)).on('postgres_changes',{event:'*',schema:'public',table:'published_games'},()=>refreshCloudData().catch(console.error)).on('postgres_changes',{event:'*',schema:'public',table:'private_messages'},()=>refreshCloudData().catch(console.error)).on('postgres_changes',{event:'*',schema:'public',table:'user_game_scores'},()=>refreshCloudData().catch(console.error)).on('postgres_changes',{event:'*',schema:'public',table:'user_downloads'},()=>refreshCloudData().catch(console.error)).on('postgres_changes',{event:'*',schema:'public',table:'support_tickets'},()=>{if(isAdmin())renderCreatorSupportInbox?.();}).subscribe(); } catch(e) { console.warn('Realtime unavailable',e); }
+  try { sb.channel('pag-live-sync').on('postgres_changes',{event:'*',schema:'public',table:'site_comments'},()=>refreshCloudData().catch(console.error)).on('postgres_changes',{event:'*',schema:'public',table:'published_games'},()=>refreshCloudData().catch(console.error)).on('postgres_changes',{event:'*',schema:'public',table:'site_news'},()=>refreshCloudData().catch(console.error)).on('postgres_changes',{event:'*',schema:'public',table:'private_messages'},()=>refreshCloudData().catch(console.error)).on('postgres_changes',{event:'*',schema:'public',table:'user_game_scores'},()=>refreshCloudData().catch(console.error)).on('postgres_changes',{event:'*',schema:'public',table:'user_downloads'},()=>refreshCloudData().catch(console.error)).on('postgres_changes',{event:'*',schema:'public',table:'support_tickets'},()=>{if(isAdmin())renderCreatorSupportInbox?.();}).subscribe(); } catch(e) { console.warn('Realtime unavailable',e); }
   document.addEventListener('DOMContentLoaded',()=>refreshCloudData().catch(err=>console.error('Supabase sync:',err)));
   window.PAG_SUPABASE_READY=true;
 })();
