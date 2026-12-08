@@ -4166,7 +4166,7 @@
                 </div>
                 <div style="color:#e2e8f0;">👤 <strong>نام کاربری:</strong> <span id="inspUserName" style="color:#38bdf8;">---</span></div>
                 <div style="color:#e2e8f0;">📧 <strong>ایمیل ثبت‌شده:</strong> <span id="inspUserEmail" style="color:#fde047; direction:ltr; unicode-bidi:embed;">---</span></div>
-                <div style="color:#e2e8f0;">🔑 <strong>رمز عبور اکانت:</strong> <span id="inspUserPass" style="color:#fda4af; font-family:monospace; font-weight:800;">---</span></div>
+                <div style="color:#e2e8f0;">🔐 <strong>رمز عبور:</strong> <span id="inspUserPass" style="color:#94a3b8;">به دلایل امنیتی قابل مشاهده نیست.</span></div>
                 <div style="color:#e2e8f0;">💬 <strong>افرادی که با آن‌ها چت کرده:</strong> <span id="inspChattedWith" style="color:#4ade80;">---</span></div>
                 <div style="color:#e2e8f0;">🚫 <strong>افرادی که با آن‌ها چت نکرده:</strong> <span id="inspNotChattedWith" style="color:#94a3b8;">---</span></div>
                 <div style="color:#e2e8f0;">📥 <strong>بازی‌های دانلودشده:</strong> <span id="inspDownloadedGames" style="color:#38bdf8;">---</span></div>
@@ -6841,7 +6841,7 @@
                 msg.includes('چی هستی') || msg.includes('ربات') || msg.includes('who are you')
             ) {
                 reply = currentLang === 'fa'
-                    ? 'من «ربات استودیو» هستم 🤖🕷️ دستیار هوشمند استودیو Pixel Apple Games! هر سوالی بپرسی فوری جواب میدم و هر دستوری بدی انجام میدم.'
+                    ? 'من «ربات استودیو» هستم 🤖🕷️ ربات پشتیبانی استودیو Pixel Apple Games هستم! برای راهنمایی و گزارش مشکلات سایت در خدمتم.'
                     : 'I am the "Studio Bot" 🤖🕷️ The smart AI assistant of Pixel Apple Games! Ask me anything or give me any command.';
             } else if (
                 msg.includes('سلام') || msg.includes('درود') || msg.includes('خوبی') ||
@@ -8090,11 +8090,6 @@
                 }
                 if (newPass !== confirmPass) {
                     showProfileError('❌ رمز جدید و تکرار آن یکسان نیستند.', '❌ New password and confirmation do not match.');
-                    return;
-                }
-                const duplicatePassOtherUser = registeredAccounts.find((acc, idx) => idx !== accountIndex && (acc.password || '') === newPass);
-                if (duplicatePassOtherUser) {
-                    showProfileError('⛔ این رمز قبلاً توسط حساب دیگری استفاده شده است! لطفاً رمز دیگری انتخاب کنید.', '⛔ This password is already used by another account. Please choose a different one.');
                     return;
                 }
                 finalPassword = newPass;
@@ -10195,9 +10190,38 @@ Platform: Android Only`;
         line-height: 1.75;
         text-align: right;
     }
+
+    .studio-ai-statusbar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 12px;background:#111827;color:#fdba74;font-size:.68rem;border-bottom:1px solid #273449}
+    .studio-ai-statusbar button{border:1px solid #fb923c;background:transparent;color:#fed7aa;border-radius:8px;padding:4px 7px;font-size:.68rem}
+    .studio-ai-chatlog{padding:12px 14px;height:300px;max-height:42vh;min-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;font-size:.84rem;background:#090d16}
+    .studio-ai-message{max-width:92%;padding:10px 12px;border-radius:13px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+    .studio-ai-message.user{align-self:flex-end;background:#075985;color:#fff;border-bottom-right-radius:4px}
+    .studio-ai-message.assistant{align-self:flex-start;background:#1e293b;color:#f8fafc;border-right:3px solid #f97316;border-bottom-left-radius:4px}
+    .studio-ai-message.error{border-right-color:#ef4444;color:#fecaca}
+    .studio-ai-message a{color:#7dd3fc;text-decoration:underline;overflow-wrap:anywhere}
+    .studio-ai-composer{padding:10px 11px;background:#0f172a;border-top:1px solid #1e293b;display:flex;flex-direction:column;gap:8px}
+    .studio-ai-toolbar,.studio-ai-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+    .studio-ai-toolbar select{flex:1;min-width:120px;background:#111827;color:#f8fafc;border:1px solid #475569;border-radius:9px;padding:8px;font-size:.76rem}
+    .studio-ai-toolbar label,.studio-ai-actions label{background:rgba(249,115,22,.14);color:#fdba74;border:1px dashed #f97316;padding:8px 9px;border-radius:9px;text-align:center;font-size:.74rem;font-weight:800;cursor:pointer}
+    #studioAICodeFileInput{display:none}
+    .studio-ai-composer>textarea{width:100%;min-height:60px;max-height:150px;resize:vertical;box-sizing:border-box;background:#111827;color:#f8fafc;border:1px solid #475569;border-radius:11px;padding:10px 12px;font:inherit;font-size:.84rem;outline:none}
+    .studio-ai-composer>textarea:focus,.studio-ai-composer input:focus{border-color:#fb923c}
+    .studio-ai-actions .submit-btn{flex:1;min-width:125px;background:linear-gradient(135deg,#f97316,#ea580c);padding:9px 10px;font-size:.77rem}
+    .studio-ai-ticket-btn{background:#1e293b;color:#e2e8f0;border:1px solid #64748b;border-radius:9px;padding:9px 10px;font-size:.75rem;font-weight:800}
+    .studio-ai-file-status{font-size:.72rem;color:#86efac;overflow-wrap:anywhere}
+    .studio-ai-admin-panel{border:1px solid #fb923c;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px;color:#fed7aa;font-size:.78rem}
+    .studio-ai-admin-panel label{font-weight:800}
+    .studio-ai-admin-panel input,.studio-ai-admin-panel textarea{width:100%;box-sizing:border-box;background:#111827;color:#f8fafc;border:1px solid #475569;border-radius:8px;padding:8px;font:inherit}
+    .studio-ai-admin-panel button{background:#7c2d12;color:#fff;border:1px solid #fb923c;border-radius:8px;padding:8px;font-weight:800}
+    .studio-ai-task-create{display:flex;flex-direction:column;gap:6px;border-top:1px solid #7c2d12;padding-top:8px}
+    @media(max-width:480px){.orange-support-window{width:calc(100vw - 20px);max-width:calc(100vw - 20px);left:10px;bottom:88px}.studio-ai-chatlog{height:34vh;max-height:360px}.studio-ai-statusbar{font-size:.62rem}.studio-ai-actions{gap:5px}.studio-ai-actions .submit-btn{min-width:110px}}
+
+    .orange-support-window{max-height:calc(100dvh - 110px)}
+    .orange-bot-header,.studio-ai-statusbar,.studio-ai-composer{flex-shrink:0}
+    .studio-ai-chatlog{flex:1 1 auto;min-height:130px}
 </style>
 
-<button type="button" class="orange-support-fab" id="orangeSupportFabBtn" onclick="toggleSupportBot()" title="ربات پشتیبانی استودیو پیکسل اپل گیمز">
+<button type="button" class="orange-support-fab" id="orangeSupportFabBtn" onclick="toggleSupportBot()" title="پشتیبانی">
     <svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73C11.4 5.39 11 4.74 11 4a2 2 0 0 1 2-2M7.5 10a1.5 1.5 0 0 0-1.5 1.5A1.5 1.5 0 0 0 7.5 13 1.5 1.5 0 0 0 9 11.5 1.5 1.5 0 0 0 7.5 10m9 0a1.5 1.5 0 0 0-1.5 1.5A1.5 1.5 0 0 0 16.5 13 1.5 1.5 0 0 0 18 11.5 1.5 1.5 0 0 0 16.5 10M8 16v2h8v-2H8z"/></svg>
     <span>پشتیبانی</span>
 </button>
@@ -10207,34 +10231,68 @@ Platform: Android Only`;
         <div style="display:flex; align-items:center; gap:9px;">
             <div style="width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:1.25rem;">🤖</div>
             <div>
-                <div style="font-weight: 900; font-size: 0.94rem;">ربات پشتیبانی پیکسل اپل گیمز</div>
-                <div style="font-size: 0.7rem; color: #ffedd5;">● آنلاین • پاسخگویی سریع</div>
+                <div style="font-weight: 900; font-size: 0.94rem;">پشتیبانی</div>
+                <div style="font-size: 0.7rem; color: #ffedd5;">● پاسخ‌گویی و راهنمایی کاربران</div>
             </div>
         </div>
         <button type="button" onclick="toggleSupportBot()" style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.35); color: #fff; width:30px; height:30px; border-radius:50%; font-size: 1rem; cursor: pointer;">✕</button>
     </div>
 
-    <!-- بنر راهنمای بالای منوی ربات با متن دقیق درخواستی -->
     <div class="orange-bot-guidance-banner">
-        «سلام من ربات پشتیبانی استودیو پیکسل اپل گیمز هستم هر مشکلی داری بگو تا به پشتیبانی بگم اگه مشکل شما درست نشود روی سه خط بالای سایت بزن و روی گزینه تماس با ما بزن و به ایمیل مدیر شرکت پیام بده توی 24 ساعت جواب شمارو میدیم.»
+        سلام! من ربات پشتیبانی استودیو پیکسل اپل گیمز هستم. برای پرسش‌ها و مشکلات سایت در خدمتم. اگر مشکلی نیاز به بررسی مدیر داشته باشد، آن را برای مدیر گزارش می‌کنم.
     </div>
 
-    <div id="supportBotChatLog" style="padding: 12px 14px; height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-size: 0.83rem; background: #090d16;">
-        <div style="background: #1e293b; color: #f8fafc; padding: 9px 12px; border-radius: 12px; align-self: flex-start; line-height: 1.6; border-right: 3px solid #f97316;">
-            مشکل یا پیام خود را در کادر پایین بنویسید (حتی می‌توانید اسکرین‌شات هم بفرستید) تا مستقیماً برای تیم پشتیبانی و سازنده ارسال شود 👇
+    <div class="studio-ai-statusbar">
+        <span>● پشتیبانی آنلاین</span>
+        <span id="studioAIModeHint">گفتگو با پشتیبانی</span>
+        <button type="button" onclick="newStudioAIConversation()">گفتگوی جدید</button>
+    </div>
+    <div id="supportBotChatLog" class="studio-ai-chatlog" aria-live="polite">
+        <div class="studio-ai-message assistant">
+            سلام! 👋 من ربات پشتیبانی هستم. مشکلت درباره سایت چیست؟ برای شروع وارد حساب کاربری شو.
         </div>
     </div>
 
-    <form onsubmit="sendSupportBotTicket(event)" style="padding: 11px 12px; background: #0f172a; border-top: 1px solid #1e293b; display: flex; flex-direction: column; gap: 8px;">
-        <input type="text" id="supportBotTextInput" class="comment-input" style="padding: 10px 12px; font-size: 0.84rem;" placeholder="مشکل یا پیام خود را اینجا بنویسید...">
-        <div style="display: flex; gap: 8px; align-items: center;">
-            <label for="supportBotImageInput" style="flex: 1; background: rgba(249, 115, 22, 0.14); color: #fdba74; border: 1px dashed #f97316; padding: 8px; border-radius: 10px; text-align: center; font-size: 0.78rem; font-weight: 800; cursor: pointer;">
-                📷 افزودن تصویر
-            </label>
-            <input type="file" id="supportBotImageInput" accept="image/*" style="display: none;" onchange="previewSupportBotFile(this)">
-            <button type="submit" class="submit-btn" style="background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); padding: 8px 16px; font-size: 0.84rem; width: auto;">ارسال پیام</button>
+    <form onsubmit="sendStudioAIMessage(event)" class="studio-ai-composer">
+        <div class="studio-ai-toolbar">
+            <div id="studioAIAdminTools" style="display:none;width:100%;flex-direction:column;gap:7px;">
+                <div style="font-size:.72rem;color:#fdba74;font-weight:800;">ابزارهای مدیر: تحقیق و برنامه‌نویسی</div>
+                <select id="studioAIMode" aria-label="ابزار مدیر">
+                    <option value="chat">گفتگو</option>
+                    <option value="research">تحقیق در اینترنت</option>
+                    <option value="code">برنامه‌نویسی و بررسی کد</option>
+                </select>
+                <label for="studioAICodeFileInput">📄 پیوست فایل کد برای مدیر</label>
+                <input type="file" id="studioAICodeFileInput" accept=".html,.htm,.css,.js,.mjs,.ts,.tsx,.jsx,.json,.sql,.py,.md,.txt" onchange="previewStudioAICodeFile(this)">
+                <label for="studioAIManagerFileInput">📎 ارسال عکس، ویدیو، فایل، APK یا ZIP (فقط مدیر)</label>
+                <input type="file" id="studioAIManagerFileInput" accept="image/*,video/*,.pdf,.txt,.md,.html,.css,.js,.ts,.json,.sql,.py,.apk,.zip,.doc,.docx,.xlsx,.pptx" onchange="uploadStudioAIManagerFile(this)">
+                <div id="studioAIManagerFileStatus" class="studio-ai-file-status"></div>
+                <small style="color:#94a3b8;line-height:1.6;">تصویر و فایل متنی قابل تحلیل مستقیم‌اند؛ ویدیو، APK و ZIP در فضای خصوصی مدیر دریافت می‌شوند، اما اجرا یا بازگشایی خودکار نمی‌شوند.</small>
+            </div>
         </div>
-        <span id="supportBotFileStatus" style="font-size: 0.73rem; color: #4ade80; display: none;"></span>
+        <div id="studioAICodeFileStatus" class="studio-ai-file-status" style="display:none;"></div>
+        <textarea id="supportBotTextInput" rows="2" placeholder="پیام خود را برای پشتیبانی بنویس..." aria-label="پیام به پشتیبانی"></textarea>
+        <div class="studio-ai-actions">
+            <button type="submit" id="studioAISendBtn" class="submit-btn">ارسال پیام</button>
+            <button type="button" class="studio-ai-ticket-btn" onclick="submitSupportTicketFromAI()">ارسال به پشتیبانی</button>
+        </div>
+        <span id="supportBotFileStatus" class="studio-ai-file-status" style="display:none;"></span>
+        <div style="font-size:.64rem;color:#94a3b8;line-height:1.6;">این بخش برای گفتگوی پشتیبانی کاربران است. ابزارهای تحقیق، برنامه‌نویسی و ارسال فایل فقط در پنل مدیر نمایش داده می‌شوند.</div>
+        <div id="studioAIAdminPanel" class="studio-ai-admin-panel" style="display:none;">
+            <strong>پنل اختصاصی مدیر ربات پشتیبانی</strong>
+            <label>شخصیت و لحن ربات</label>
+            <input id="studioAIPersonality" type="text" maxlength="1000" value="دوستانه، دقیق، حرفه‌ای و کمی شوخ">
+            <label>دستورهای تکمیلی مدیر</label>
+            <textarea id="studioAIInstructions" rows="3" maxlength="6000" placeholder="قوانین و راهنمایی‌های تکمیلی ربات..."></textarea>
+            <button type="button" onclick="saveStudioAISettings()">ذخیره تنظیمات ربات</button>
+            <div class="studio-ai-task-create">
+                <label>ثبت وظیفه برای بررسی مدیر</label>
+                <input id="studioAITaskTitle" type="text" maxlength="180" placeholder="عنوان وظیفه">
+                <textarea id="studioAITaskDescription" rows="2" maxlength="6000" placeholder="شرح کار پیشنهادی؛ بدون اجرای خودکار"></textarea>
+                <button type="button" onclick="createStudioAITask()">ثبت در صف تأیید مدیر</button>
+                <button type="button" onclick="downloadStudioAIAnswer()">دریافت آخرین پاسخ ربات به‌صورت فایل متنی</button>
+            </div>
+        </div>
     </form>
 </div>
 
@@ -10294,7 +10352,7 @@ Platform: Android Only`;
 
         document.getElementById('inspUserName').textContent = username;
         document.getElementById('inspUserEmail').textContent = acc ? acc.email : 'ثبت نشده (مهمان)';
-        document.getElementById('inspUserPass').textContent = acc ? (acc.password || '---') : '---';
+        document.getElementById('inspUserPass').textContent = 'به دلایل امنیتی قابل مشاهده نیست.';
 
         const chats = JSON.parse(localStorage.getItem('pag_user_chats') || '{}');
         const allDms = getAllPrivateMessages();
@@ -10504,7 +10562,7 @@ Platform: Android Only`;
         const willOpen = !win.classList.contains('active');
         win.classList.toggle('active');
         if (willOpen) {
-            
+            refreshStudioAIAdminUI();
         }
     }
 
@@ -10519,6 +10577,274 @@ Platform: Android Only`;
             st.style.display = 'block';
         };
         reader.readAsDataURL(file);
+    }
+
+    let studioAIConversationId = null;
+    let studioAICodeAttachment = null;
+    let studioAISending = false;
+
+    function appendStudioAIMessage(role, text, sources = [], isError = false) {
+        const log = document.getElementById('supportBotChatLog');
+        if (!log) return;
+        const bubble = document.createElement('div');
+        bubble.className = `studio-ai-message ${role}${isError ? ' error' : ''}`;
+        bubble.textContent = String(text || '');
+        if (role === 'assistant' && !isError) window.studioAILastAssistantText = String(text || '');
+        log.appendChild(bubble);
+        if (Array.isArray(sources) && sources.length) {
+            const sourceBox = document.createElement('div');
+            sourceBox.className = 'studio-ai-message assistant';
+            sourceBox.style.fontSize = '.72rem';
+            sourceBox.style.maxWidth = '92%';
+            const title = document.createElement('strong');
+            title.textContent = 'منابع تحقیق:';
+            sourceBox.appendChild(title);
+            const list = document.createElement('ol');
+            list.style.cssText = 'padding-right:20px;margin:6px 0 0;';
+            sources.forEach((source) => {
+                if (!source || !/^https?:\/\//i.test(String(source.url || ''))) return;
+                const item = document.createElement('li');
+                const link = document.createElement('a');
+                link.href = source.url;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.textContent = String(source.title || source.url).slice(0, 180);
+                item.appendChild(link);
+                list.appendChild(item);
+            });
+            sourceBox.appendChild(list);
+            log.appendChild(sourceBox);
+        }
+        log.scrollTop = log.scrollHeight;
+    }
+
+    function newStudioAIConversation() {
+        studioAIConversationId = null;
+        const log = document.getElementById('supportBotChatLog');
+        if (log) {
+            log.innerHTML = '';
+            appendStudioAIMessage('assistant', 'گفتگوی تازه شروع شد. چه کمکی از دستم برمی‌آید؟');
+        }
+    }
+
+    function previewStudioAICodeFile(input) {
+        const file = input?.files?.[0];
+        if (!file) return;
+        const allowed = /\.(html?|css|mjs|jsx?|tsx?|json|sql|py|md|txt)$/i.test(file.name);
+        if (!allowed) {
+            appendStudioAIMessage('assistant', 'این نوع فایل پشتیبانی نمی‌شود. فقط فایل‌های متنی کد مثل HTML، CSS، JS، TS، Python و SQL را انتخاب کن.', [], true);
+            input.value = '';
+            return;
+        }
+        if (file.size > 80 * 1024) {
+            appendStudioAIMessage('assistant', 'برای جلوگیری از ارسال فایل خیلی بزرگ، حجم فایل کد باید حداکثر ۸۰ کیلوبایت باشد.', [], true);
+            input.value = '';
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+            studioAICodeAttachment = { name: file.name, text: String(reader.result || '') };
+            const status = document.getElementById('studioAICodeFileStatus');
+            if (status) {
+                status.textContent = `فایل آماده بررسی است: ${file.name}`;
+                status.style.display = 'block';
+            }
+        };
+        reader.onerror = () => appendStudioAIMessage('assistant', 'خواندن فایل انجام نشد؛ دوباره امتحان کن.', [], true);
+        reader.readAsText(file);
+    }
+
+    async function sendStudioAIMessage(event) {
+        event?.preventDefault?.();
+        if (studioAISending) return;
+        const input = document.getElementById('supportBotTextInput');
+        const text = input?.value.trim() || '';
+        if (!text && !studioAICodeAttachment) return;
+        const sb = window.supabaseClient;
+        const { data: authData } = await sb.auth.getUser();
+        if (!authData?.user) {
+            appendStudioAIMessage('assistant', 'برای استفاده از پشتیبانی امن، ابتدا وارد حساب کاربری شو.', [], true);
+            return;
+        }
+        const isManager = !!window.studioAIIsAdmin;
+        if (!isManager && studioAICodeAttachment) {
+            studioAICodeAttachment = null;
+            appendStudioAIMessage('assistant', 'ارسال فایل و ابزارهای فنی فقط در پنل مدیر فعال هستند.', [], true);
+            return;
+        }
+        if (/^(?:حافظه(?:‌ام| ام)? را پاک کن|حافظه را فراموش کن|forget my memory)$/i.test(text)) {
+            const { data: forgetData, error: forgetError } = await sb.functions.invoke('studio-ai', { body: { action: 'forget_memory' } });
+            appendStudioAIMessage('assistant', forgetError ? (forgetData?.error || forgetError.message) : (forgetData?.message || 'حافظه این حساب پاک شد.'), [], !!forgetError);
+            if (input) input.value = '';
+            return;
+        }
+        const rememberMatch = text.match(/^(?:به خاطر بسپار|یادت بمونه|remember)\s*[:：]\s*([\s\S]+)$/i);
+        if (rememberMatch) {
+            const { data: memoryData, error: memoryError } = await sb.functions.invoke('studio-ai', {
+                body: { action: 'remember', memory: rememberMatch[1].trim() }
+            });
+            appendStudioAIMessage('assistant', memoryError || !memoryData?.ok ? (memoryData?.error || memoryError?.message || 'ذخیره حافظه انجام نشد.') : memoryData.message);
+            if (input) input.value = '';
+            return;
+        }
+        let message = text;
+        if (isManager && studioAICodeAttachment) {
+            message += `\n\nفایل پیوست مدیر برای بررسی: ${studioAICodeAttachment.name}\n\`\`\`\n${studioAICodeAttachment.text}\n\`\`\``;
+        }
+        if (!message.trim()) return;
+        const mode = isManager ? (document.getElementById('studioAIMode')?.value || 'chat') : 'chat';
+        appendStudioAIMessage('user', text || `فایل ${studioAICodeAttachment?.name || ''} برای بررسی مدیر ارسال شد.`);
+        if (input) input.value = '';
+        const sendBtn = document.getElementById('studioAISendBtn');
+        studioAISending = true;
+        if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'در حال پاسخ‌گویی…'; }
+        try {
+            const { data, error } = await sb.functions.invoke('studio-ai', {
+                body: { action: 'chat', message, mode, conversation_id: studioAIConversationId }
+            });
+            if (error) {
+                let detail = error.message || 'ارتباط با پشتیبانی برقرار نشد.';
+                try {
+                    const response = error.context;
+                    if (response && typeof response.json === 'function') {
+                        const payload = await response.json();
+                        if (payload?.error) detail = payload.error;
+                    }
+                } catch (_) {}
+                throw new Error(detail);
+            }
+            if (!data?.ok) throw new Error(data?.error || 'پاسخ معتبری دریافت نشد.');
+            studioAIConversationId = data.conversation_id || studioAIConversationId;
+            appendStudioAIMessage('assistant', data.answer || 'پاسخی دریافت نشد.', data.sources || []);
+            if (typeof recordCloudActivity === 'function') recordCloudActivity('support_bot_chat', { mode: 'chat' });
+            studioAICodeAttachment = null;
+            const codeStatus = document.getElementById('studioAICodeFileStatus');
+            if (codeStatus) { codeStatus.textContent = ''; codeStatus.style.display = 'none'; }
+            const codeInput = document.getElementById('studioAICodeFileInput');
+            if (codeInput) codeInput.value = '';
+        } catch (error) {
+            appendStudioAIMessage('assistant', `ارتباط با ربات پشتیبانی ناموفق بود: ${error.message}\nتنظیمات اتصال سرویس را در Supabase بررسی کن.`, [], true);
+        } finally {
+            studioAISending = false;
+            if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = 'ارسال پیام'; }
+        }
+    }
+
+    async function uploadStudioAIManagerFile(input) {
+        const file = input?.files?.[0];
+        if (!file) return;
+        if (!window.studioAIIsAdmin) {
+            appendStudioAIMessage('assistant', 'ارسال فایل فقط برای مدیر مجاز است.', [], true);
+            input.value = '';
+            return;
+        }
+        const maxBytes = 100 * 1024 * 1024;
+        if (file.size > maxBytes) {
+            appendStudioAIMessage('assistant', 'حجم فایل باید کمتر از ۱۰۰ مگابایت باشد.', [], true);
+            input.value = '';
+            return;
+        }
+        const status = document.getElementById('studioAIManagerFileStatus');
+        if (status) status.textContent = 'در حال بارگذاری امن فایل مدیر…';
+        try {
+            const sb = window.supabaseClient;
+            const { data: auth } = await sb.auth.getUser();
+            if (!auth?.user) throw new Error('ابتدا وارد حساب مدیر شو.');
+            const safeName = file.name.replace(/[^\\p{L}\\p{N}._-]/gu, '_').slice(0,120) || 'attachment';
+            const path = `${auth.user.id}/${Date.now()}_${crypto.randomUUID()}_${safeName}`;
+            const { error: uploadError } = await sb.storage.from('studio-ai-files').upload(path, file, { upsert: false, contentType: file.type || 'application/octet-stream' });
+            if (uploadError) throw uploadError;
+            const { data: row, error: rowError } = await sb.from('ai_admin_attachments').insert({
+                uploaded_by: auth.user.id, file_name: file.name, mime_type: file.type || 'application/octet-stream',
+                storage_path: path, file_size: file.size, direction: 'manager_to_assistant', status: 'uploaded'
+            }).select('id').single();
+            if (rowError) throw rowError;
+            const { data, error } = await sb.functions.invoke('studio-ai', { body: { action: 'analyze_admin_attachment', attachment_id: row.id } });
+            if (error || !data?.ok) throw new Error(data?.error || error?.message || 'بررسی فایل ناموفق بود.');
+            appendStudioAIMessage('user', `📎 فایل مدیر ارسال شد: ${file.name} (${(file.size/1048576).toFixed(2)} MB)`);
+            appendStudioAIMessage('assistant', data.answer || 'فایل دریافت شد. برای بعضی قالب‌ها فقط نام و مشخصات فایل قابل بررسی است.');
+            if (status) status.textContent = `✓ فایل ارسال شد: ${file.name}`;
+        } catch (err) {
+            if (status) status.textContent = '';
+            appendStudioAIMessage('assistant', 'ارسال فایل مدیر انجام نشد: ' + (err.message || err), [], true);
+        } finally {
+            input.value = '';
+        }
+    }
+
+    async function refreshStudioAIAdminUI() {
+        const panel = document.getElementById('studioAIAdminPanel');
+        const tools = document.getElementById('studioAIAdminTools');
+        window.studioAIIsAdmin = false;
+        try {
+            const { data, error } = await window.supabaseClient.functions.invoke('studio-ai', { body: { action: 'get_settings' } });
+            const allowed = !error && !!data?.ok;
+            window.studioAIIsAdmin = allowed;
+            if (panel) panel.style.display = allowed ? 'flex' : 'none';
+            if (tools) tools.style.display = allowed ? 'flex' : 'none';
+            if (allowed && data.settings) {
+                const p = document.getElementById('studioAIPersonality');
+                const i = document.getElementById('studioAIInstructions');
+                if (p) p.value = data.settings.personality || '';
+                if (i) i.value = data.settings.system_instructions || '';
+            }
+        } catch (_) {
+            if (panel) panel.style.display = 'none';
+            if (tools) tools.style.display = 'none';
+        }
+    }
+
+    async function saveStudioAISettings() {
+        if (typeof isCurrentUserCreator !== 'function' || !isCurrentUserCreator()) return;
+        const sb = window.supabaseClient;
+        const { data, error } = await sb.functions.invoke('studio-ai', {
+            body: {
+                action: 'save_settings',
+                personality: document.getElementById('studioAIPersonality')?.value || '',
+                system_instructions: document.getElementById('studioAIInstructions')?.value || ''
+            }
+        });
+        if (error || !data?.ok) {
+            appendStudioAIMessage('assistant', 'ذخیره تنظیمات انجام نشد: ' + (data?.error || error?.message || 'خطای نامشخص'), [], true);
+            return;
+        }
+        appendStudioAIMessage('assistant', 'تنظیمات شخصیت و دستورهای مدیر ذخیره شد. استقلال تحقیق و یادگیری خودکار طبق تنظیمات اصلی فعال می‌ماند.');
+    }
+
+    async function createStudioAITask() {
+        if (typeof isCurrentUserCreator !== 'function' || !isCurrentUserCreator()) return;
+        const title = document.getElementById('studioAITaskTitle')?.value.trim() || '';
+        const description = document.getElementById('studioAITaskDescription')?.value.trim() || '';
+        const { data, error } = await window.supabaseClient.functions.invoke('studio-ai', {
+            body: { action: 'create_task', title, description }
+        });
+        if (error || !data?.ok) {
+            appendStudioAIMessage('assistant', 'ثبت وظیفه انجام نشد: ' + (data?.error || error?.message || 'خطای نامشخص'), [], true);
+            return;
+        }
+        document.getElementById('studioAITaskTitle').value = '';
+        document.getElementById('studioAITaskDescription').value = '';
+        appendStudioAIMessage('assistant', 'وظیفه در صف «نیازمند تأیید مدیر» ثبت شد. هیچ تغییری خودکار روی سایت اعمال نشده است.');
+    }
+
+    function downloadStudioAIAnswer() {
+        if (!window.studioAIIsAdmin) return;
+        const content = String(window.studioAILastAssistantText || '').trim();
+        if (!content) { appendStudioAIMessage('assistant', 'هنوز پاسخی برای دریافت وجود ندارد.'); return; }
+        const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `support-assistant-report-${new Date().toISOString().slice(0,10)}.md`;
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+
+    function submitSupportTicketFromAI() {
+        const text = document.getElementById('supportBotTextInput')?.value.trim() || '';
+        if (!text && !pendingSupportImageBase64) {
+            appendStudioAIMessage('assistant', 'برای ارسال تیکت، پیام یا تصویر خود را وارد کن.');
+            return;
+        }
+        sendSupportBotTicket({ preventDefault() {} });
     }
 
     async function sendSupportBotTicket(e) {
@@ -10538,14 +10864,14 @@ Platform: Android Only`;
           }
           const {error}=await sb.from('support_tickets').insert({user_id:user?.id||null,sender_name:senderName,sender_email:senderEmail,body:text||'',image_path:imagePath});
           if(error) throw error;
-          const log=document.getElementById('supportBotChatLog');
-          const bubble=document.createElement('div'); bubble.style.cssText='background:#0284c7;color:#fff;padding:8px 11px;border-radius:12px;align-self:flex-end;max-width:85%;'; bubble.textContent=text||'تصویر پیوست شد'; log?.appendChild(bubble);
-          const reply=document.createElement('div'); reply.style.cssText='background:#1e293b;color:#4ade80;padding:8px 11px;border-radius:12px;align-self:flex-start;'; reply.textContent='✅ پیام شما در سرور ثبت شد و برای پشتیبانی قابل مشاهده است.'; log?.appendChild(reply); if(log)log.scrollTop=log.scrollHeight;
+          appendStudioAIMessage('user', text||'تصویر پیوست شد');
+          appendStudioAIMessage('assistant','✅ تیکت شما با موفقیت ثبت شد و برای تیم پشتیبانی قابل مشاهده است. پاسخ پشتیبانی حداکثر تا ۲۴ ساعت اعلام می‌شود.');
           if(textEl)textEl.value=''; pendingSupportImageBase64=null;
           const status=document.getElementById('supportBotFileStatus'); if(status)status.style.display='none';
+          const imageInput=document.getElementById('supportBotImageInput'); if(imageInput)imageInput.value='';
           await recordCloudActivity('support_ticket_created');
           if(typeof renderCreatorSupportInbox==='function') renderCreatorSupportInbox();
-        } catch(err) { alert('ارسال پیام پشتیبانی ناموفق بود: '+err.message); }
+        } catch(err) { appendStudioAIMessage('assistant','ارسال پیام پشتیبانی ناموفق بود: '+err.message,[],true); }
     }
 
     async function renderCreatorSupportInbox() {
