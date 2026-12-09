@@ -3962,6 +3962,30 @@
 .pag-support-compose input{min-width:0;flex:1;background:#0b1220;color:#fff;border:1px solid #334155;border-radius:10px;padding:10px}
 .pag-support-compose button{background:#16a34a;color:#fff;border:0;border-radius:10px;padding:0 13px;font-weight:900}
 @media(max-width:520px){.pag-support-admin{grid-template-columns:1fr}.pag-support-users{border-left:0;border-bottom:1px solid #263449;padding:0 0 8px;max-height:190px;display:flex;overflow-x:auto;gap:6px}.pag-support-user{min-width:150px;max-width:190px;margin:0}.pag-support-chat-body{max-height:42vh}}
+
+/* Support inbox lives inside the same support popup for the manager. */
+.orange-support-window{max-height:88dvh;height:min(760px,88dvh);overflow:hidden;}
+.orange-support-window #pagAdminSupportInBot{display:flex;flex:1;min-height:0;flex-direction:column;overflow:hidden;background:#090d16;color:#e5e7eb;padding:10px;}
+.orange-support-window #pagAdminSupportInBot .pag-support-admin{flex:1;min-height:0;height:100%;}
+.orange-support-window #pagAdminSupportInBot .pag-support-users{min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+.orange-support-window #pagAdminSupportInBot .pag-support-chat{min-height:0;height:100%;}
+.orange-support-window #pagAdminSupportInBot .pag-support-chat-body{flex:1;min-height:120px;max-height:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+.user-panel-modal{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+#panelMailboxContent{min-height:0;}
+#chatThreadsHubView{min-height:0;}
+#privateChatThreadsList,#userSearchResultContainer{max-height:42vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+#receivedMessagesList{max-height:48vh!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+.panel-overlay.chat-expanded #chatThreadsHubView{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+.panel-overlay.chat-expanded #privateChatThreadsList{max-height:36vh;}
+@media(max-width:520px){
+ .orange-support-window{left:8px;right:8px;bottom:82px;width:auto;max-width:none;height:min(82dvh,760px);max-height:82dvh;}
+ .orange-support-window #pagAdminSupportInBot .pag-support-admin{display:flex;flex-direction:column;}
+ .orange-support-window #pagAdminSupportInBot .pag-support-users{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;max-height:104px;min-height:78px;border:0;border-bottom:1px solid #263449;padding:0 0 8px;}
+ .orange-support-window #pagAdminSupportInBot .pag-support-user{min-width:145px;max-width:190px;margin:0;}
+ .orange-support-window #pagAdminSupportInBot .pag-support-chat{flex:1;min-height:0;}
+ .orange-support-window #pagAdminSupportInBot .pag-support-chat-body{min-height:100px;}
+}
+
 </style>
 
 </head>
@@ -4126,8 +4150,6 @@
 
                     <div class="chat-threads-list" id="privateChatThreadsList"></div>
 
-                    <!-- Creator Support Tickets Box (Visible only to Creator) -->
-                    <div class="msg-list-box" id="receivedMessagesList" style="margin-top:4px;"></div>
                 </div>
 
                 <!-- 1-on-1 Active Chat Room View -->
@@ -7038,7 +7060,6 @@
         function openUserPanel() {
             document.getElementById('userPanelModal').classList.add('active');
             renderPrivateChatThreads();
-            renderCreatorSupportInbox();
             refreshUnreadNotifications();
             if (userProfileData.name) {
                 document.getElementById('modalUserNameInput').value = userProfileData.name;
@@ -10242,31 +10263,10 @@ Platform: Android Only`;
           if(textEl)textEl.value=''; pendingSupportImageBase64=null;
           const status=document.getElementById('supportBotFileStatus'); if(status)status.style.display='none';
           await recordCloudActivity('support_ticket_created');
-          if(typeof renderCreatorSupportInbox==='function') renderCreatorSupportInbox();
         } catch(err) { alert('ارسال پیام پشتیبانی ناموفق بود: '+err.message); }
     }
 
-    async function renderCreatorSupportInbox() {
-        const receivedList=document.getElementById('receivedMessagesList');
-        if(!receivedList || !isCurrentUserCreator()) return;
-        const sb=window.supabaseClient;
-        const {data,error}=await sb.from('support_tickets').select('*').order('created_at',{ascending:false}).limit(300);
-        if(error){console.warn('Support inbox load failed:',error.message);return;}
-        const tickets=await Promise.all((data||[]).map(async t=>{
-          let image=null; if(t.image_path){const {data:signed}=await sb.storage.from('support-images').createSignedUrl(t.image_path,3600);image=signed?.signedUrl||null;}
-          return {...t,image};
-        }));
-        document.querySelectorAll('.bot-ticket-card').forEach(el=>el.remove());
-        tickets.forEach(t=>{
-          const card=document.createElement('div'); card.className='msg-item-card bot-ticket-card'; card.style.borderRight='4px solid #38bdf8';
-          const header=document.createElement('div'); header.className='msg-item-header';
-          const who=document.createElement('span'); who.className='msg-item-sender'; who.style.color='#38bdf8'; who.textContent=`🤖 پیام پشتیبانی از: ${t.sender_name} (${t.sender_email||'بدون ایمیل'})`;
-          const date=document.createElement('span'); date.className='msg-item-date'; date.textContent=new Date(t.created_at).toLocaleString('fa-IR'); header.append(who,date);
-          const body=document.createElement('div'); body.className='msg-item-body'; body.style.marginTop='6px'; body.textContent=t.body||'(فقط تصویر)'; card.append(header,body);
-          if(t.image){const img=document.createElement('img');img.src=t.image;img.style.cssText='max-width:100%;max-height:240px;border-radius:10px;margin-top:8px;border:1px solid #334155;display:block;';card.appendChild(img);}
-          receivedList.prepend(card);
-        });
-    }
+
 
 
     
@@ -10728,6 +10728,24 @@ Platform: Android Only`;
   const ADMIN = 'mh4548357@gmail.com';
   const $ = id => document.getElementById(id);
   let supportRows = [];
+  function ensureAdminSupportMount(){
+    const win=$('supportBotWindow'); if(!win || $('pagAdminSupportInBot')) return $('pagAdminSupportInBot');
+    const mount=document.createElement('div'); mount.id='pagAdminSupportInBot'; mount.style.display='none';
+    const guide=win.querySelector('.orange-bot-guidance-banner');
+    if(guide) guide.insertAdjacentElement('afterend',mount); else win.appendChild(mount);
+    return mount;
+  }
+  function setSupportPopupMode(admin){
+    const win=$('supportBotWindow'); if(!win)return;
+    const guide=win.querySelector('.orange-bot-guidance-banner');
+    const log=$('supportBotChatLog'); const form=log?.parentElement?.tagName==='FORM'?log.parentElement:win.querySelector('form[onsubmit*=sendSupportBotTicket]');
+    const mount=ensureAdminSupportMount();
+    if(guide)guide.style.display=admin?'none':'';
+    if(log)log.style.display=admin?'none':'flex';
+    if(form)form.style.display=admin?'none':'flex';
+    if(mount)mount.style.display=admin?'flex':'none';
+  }
+
   let selectedSupportUser = null;
   let directoryRows = [];
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -10765,11 +10783,19 @@ Platform: Android Only`;
     if(input)input.value=''; await loadSupportForUser();
   };
   const oldToggle=window.toggleSupportBot;
-  window.toggleSupportBot=function(){ if(typeof oldToggle==='function')oldToggle(); const w=$('supportBotWindow');if(w?.classList.contains('active'))loadSupportForUser(); };
+  window.toggleSupportBot=async function(){
+    if(typeof oldToggle==='function')oldToggle();
+    const w=$('supportBotWindow'); if(!w?.classList.contains('active'))return;
+    const admin=await isAdmin(); setSupportPopupMode(admin);
+    if(admin) await loadAdminSupport(); else await loadSupportForUser();
+  };
 
   async function loadAdminSupport(){
     if(!(await isAdmin())) return;
-    const box=$('receivedMessagesList'); if(!box)return;
+    const popupOpen=$('supportBotWindow')?.classList.contains('active');
+    if(!popupOpen) return;
+    const box=ensureAdminSupportMount(); if(!box)return;
+    setSupportPopupMode(true);
     box.innerHTML='<div style="padding:14px;text-align:center;color:#94a3b8">در حال دریافت گفتگوهای پشتیبانی…</div>';
     const {data,error}=await sb.from('support_messages').select('*').order('created_at',{ascending:false}).limit(1000);
     if(error){box.innerHTML='<div style="padding:12px;color:#fca5a5">خطا در دریافت پیام‌ها: '+esc(error.message)+'</div>';return;}
@@ -10833,7 +10859,7 @@ Platform: Android Only`;
   window.switchMailboxSubTab=function(name){if(typeof oldSwitch==='function')oldSwitch(name);if(name==='sent')window.renderPrivateChatThreads();};
   // Realtime support changes refresh the admin inbox and the signed-in user's support conversation.
   sb.channel('pag-support-live-v2').on('postgres_changes',{event:'*',schema:'public',table:'support_messages'},async()=>{
-    if(await isAdmin())loadAdminSupport();else if($('supportBotWindow')?.classList.contains('active'))loadSupportForUser();
+    if(await isAdmin()){if($('supportBotWindow')?.classList.contains('active'))loadAdminSupport();}else if($('supportBotWindow')?.classList.contains('active'))loadSupportForUser();
   }).subscribe();
   document.addEventListener('DOMContentLoaded',()=>{if($('supportBotWindow')?.classList.contains('active'))loadSupportForUser();});
   window.PAG_LOAD_SUPPORT_HISTORY=loadSupportForUser;
