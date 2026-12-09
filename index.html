@@ -3488,31 +3488,6 @@
     flex-shrink: 0;
 }
 
-.recovery-key-card {
-    background: rgba(251, 191, 36, 0.12);
-    border: 1.5px dashed #fbbf24;
-    border-radius: 12px;
-    padding: 12px;
-    width: 100%;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.recovery-key-code {
-    font-family: monospace;
-    font-size: 1rem;
-    font-weight: 900;
-    color: #fde047;
-    letter-spacing: 2px;
-    background: #090d16;
-    padding: 7px 10px;
-    border-radius: 8px;
-    border: 1px solid rgba(251, 191, 36, 0.4);
-    user-select: all;
-}
-
 .step-nav-buttons {
     display: flex;
     gap: 8px;
@@ -3922,7 +3897,73 @@
             border-radius: 8px;
         }
 
-    </style>
+    
+        /* Support inbox: long tickets remain readable and scroll inside the panel. */
+        #receivedMessagesList { max-height: 58vh; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 4px 3px 12px; }
+        #receivedMessagesList .msg-item-card { min-width: 0; overflow-wrap: anywhere; }
+        #receivedMessagesList .msg-item-body { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; line-height: 1.8; max-height: none; }
+        .msg-list-box { min-height: 0; }
+        .game-catalog-table { width:100%; border:1px solid var(--border); border-radius:14px; overflow:hidden; background:rgba(7,12,22,.55); }
+        .game-catalog-row { display:grid; grid-template-columns:66px minmax(0,1.5fr) minmax(88px,.8fr) minmax(110px,.9fr); gap:9px; align-items:center; padding:10px 9px; border-bottom:1px solid rgba(148,163,184,.16); }
+        .game-catalog-row:last-child { border-bottom:0; }
+        .game-catalog-header { background:rgba(56,189,248,.12); color:#bae6fd; font-size:.72rem; font-weight:900; }
+        .game-catalog-cover-cell img { width:58px; height:58px; object-fit:cover; border-radius:10px; border:1px solid var(--border); cursor:pointer; display:block; }
+        .game-catalog-title-cell { min-width:0; display:flex; flex-direction:column; gap:5px; }
+        .game-catalog-title-cell strong { color:#fff; font-size:.84rem; line-height:1.5; cursor:pointer; }
+        .game-catalog-title-cell small { color:var(--text-muted); font-size:.68rem; }
+        .game-catalog-type { color:#cbd5e1; font-size:.72rem; line-height:1.5; }
+        .game-detail-open-btn,.game-catalog-edit-btn,.game-detail-back { border:1px solid rgba(56,189,248,.45); background:rgba(56,189,248,.12); color:#bae6fd; border-radius:9px; padding:8px 9px; font-size:.72rem; font-weight:900; cursor:pointer; }
+        .game-catalog-action-cell { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+        .game-catalog-edit-btn { padding:7px; }
+        .game-catalog-empty { border:1px dashed var(--border); border-radius:12px; padding:24px 12px; text-align:center; color:var(--text-muted); font-size:.84rem; }
+        .game-detail-page { margin-top:14px; padding:14px; border:1px solid var(--border); border-radius:16px; background:linear-gradient(145deg,rgba(19,27,46,.96),rgba(8,13,24,.98)); }
+        .game-detail-page[hidden] { display:none !important; }
+        .game-detail-back { margin-bottom:14px; }
+        .game-detail-heading { display:flex; align-items:center; gap:13px; }
+        .game-detail-cover { width:104px; height:104px; flex:0 0 104px; object-fit:cover; border-radius:14px; border:1px solid var(--border); }
+        .game-detail-meta { min-width:0; }
+        .game-detail-meta h3 { margin:0 0 8px; color:#fff; font-size:1.05rem; line-height:1.5; }
+        .game-detail-tag { display:inline-block; color:#bae6fd; background:rgba(56,189,248,.12); border:1px solid rgba(56,189,248,.25); border-radius:20px; padding:4px 9px; font-size:.7rem; font-weight:800; }
+        .game-detail-description { margin:14px 0; color:#cbd5e1; font-size:.84rem; line-height:1.9; white-space:pre-wrap; overflow-wrap:anywhere; }
+        .game-detail-actions,.game-detail-admin-actions { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+        .game-detail-gallery-title { margin:16px 0 9px; font-size:.9rem; color:#fff; }
+        .game-detail-gallery { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+        .game-detail-gallery img { width:100%; aspect-ratio:16/10; object-fit:cover; border-radius:10px; border:1px solid var(--border); }
+        @media(max-width:390px) { .game-catalog-row { grid-template-columns:54px minmax(0,1fr) 76px; gap:6px; padding:8px 6px; } .game-catalog-header > div:nth-child(3),.game-catalog-row > .game-catalog-type { display:none; } .game-catalog-cover-cell img { width:48px;height:48px; } .game-detail-open-btn { padding:7px 6px; font-size:.66rem; } }
+
+        .reg-success-card.active { display:flex; flex-direction:column; gap:8px; padding:13px 14px; margin:10px 0 14px; border-radius:14px; }
+        .reg-success-card.active .reg-success-title { font-size:.98rem; line-height:1.6; }
+        .reg-success-card.active .reg-success-desc { font-size:.78rem; line-height:1.7; }
+        #modalCurrentPassInput,#modalNewPassInput,#modalConfirmPassInput { border:1px solid rgba(56,189,248,.35); background:rgba(4,10,20,.82); border-radius:12px; min-height:46px; font-size:.9rem; letter-spacing:.2px; }
+        #modalCurrentPassInput:focus,#modalNewPassInput:focus,#modalConfirmPassInput:focus { outline:none; border-color:#38bdf8; box-shadow:0 0 0 3px rgba(56,189,248,.13); }
+        #modalProfileToast { line-height:1.8; overflow-wrap:anywhere; }
+
+        .password-change-panel { margin-top:12px; padding:13px; border:1px solid rgba(56,189,248,.24); border-radius:14px; background:linear-gradient(145deg,rgba(56,189,248,.08),rgba(8,15,28,.72)); display:flex; flex-direction:column; gap:8px; }
+        .password-change-title { color:#bae6fd; font-weight:900; font-size:.9rem; margin-bottom:2px; }
+        .password-change-label { color:#cbd5e1; font-size:.75rem; font-weight:800; }
+        .password-change-hint { color:var(--text-muted); font-size:.72rem; line-height:1.9; }
+</style>
+
+<style id="pag-support-wa-styles">
+#receivedMessagesList{display:block!important;max-height:68vh;overflow:auto;padding:8px;background:#0b1220;border:1px solid #263449;border-radius:16px}
+.pag-support-admin{display:grid;grid-template-columns:minmax(125px, .8fr) minmax(0,1.5fr);gap:10px;min-height:360px;color:#e5e7eb}
+.pag-support-users{border-left:1px solid #263449;padding-left:8px;max-height:62vh;overflow:auto}
+.pag-support-user{width:100%;display:flex;gap:8px;align-items:center;text-align:right;background:#111c2e;border:1px solid #263449;border-radius:12px;padding:10px;margin-bottom:7px;color:#fff;cursor:pointer}
+.pag-support-user.active{border-color:#22c55e;background:#123027}
+.pag-support-user small{display:block;color:#94a3b8;font-size:.68rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pag-support-chat{display:flex;flex-direction:column;min-width:0;background:#0f1b2b;border-radius:12px;overflow:hidden}
+.pag-support-chat-head{padding:10px;background:#17283b;border-bottom:1px solid #334155;font-weight:900}
+.pag-support-chat-body{flex:1;min-height:220px;max-height:48vh;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:9px;background:radial-gradient(circle at top,#17283b,#0b1421)}
+.pag-support-bubble{max-width:88%;padding:9px 12px;border-radius:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.82rem}
+.pag-support-bubble.user{align-self:flex-start;background:#1e293b;border-bottom-right-radius:4px}
+.pag-support-bubble.admin{align-self:flex-end;background:#075e54;border-bottom-left-radius:4px}
+.pag-support-meta{font-size:.62rem;color:#b8c8d8;margin-top:4px;text-align:left}
+.pag-support-compose{display:flex;gap:6px;padding:9px;background:#17283b;border-top:1px solid #334155}
+.pag-support-compose input{min-width:0;flex:1;background:#0b1220;color:#fff;border:1px solid #334155;border-radius:10px;padding:10px}
+.pag-support-compose button{background:#16a34a;color:#fff;border:0;border-radius:10px;padding:0 13px;font-weight:900}
+@media(max-width:520px){.pag-support-admin{grid-template-columns:1fr}.pag-support-users{border-left:0;border-bottom:1px solid #263449;padding:0 0 8px;max-height:190px;display:flex;overflow-x:auto;gap:6px}.pag-support-user{min-width:150px;max-width:190px;margin:0}.pag-support-chat-body{max-height:42vh}}
+</style>
+
 </head>
 <body data-lang="fa">
 
@@ -3994,19 +4035,9 @@
                         <span id="txtNavCreatorPanel" style="color: #fbbf24; font-weight: 900;">پنل ورود سازنده</span>
                     </button>
 
-                    <a href="#onlineGameSection" class="dropdown-item" id="navOnlineGame">
-                        <svg viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
-                        <span id="txtNavOnlineGame">دنیای آنلاین آواتارها (۲بعدی)</span>
-                    </a>
-
                     <a href="#productsSection" class="dropdown-item" id="navProducts">
                         <svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73C11.4 5.39 11 4.74 11 4a2 2 0 0 1 1-2M7.5 10a1.5 1.5 0 0 0-1.5 1.5 1.5 1.5 0 0 0 1.5 1.5 1.5 1.5 0 0 0 1.5-1.5A1.5 1.5 0 0 0 7.5 10m9 0a1.5 1.5 0 0 0-1.5 1.5 1.5 1.5 0 0 0 1.5 1.5 1.5 1.5 0 0 0 1.5-1.5A1.5 1.5 0 0 0 16.5 10M10 16h4v1h-4z"/></svg>
                         <span id="txtNavProducts">بازی‌های اندروید</span>
-                    </a>
-
-                    <a href="#pollSection" class="dropdown-item" id="navPoll">
-                        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
-                        <span id="txtNavPoll">نظرسنجی بازیکنان</span>
                     </a>
 
                     <a href="#registerSection" class="dropdown-item" id="navRegister">
@@ -4062,11 +4093,16 @@
                 <form class="comment-form" id="modalProfileForm" onsubmit="savePanelProfile(event)">
                     <input type="text" id="modalUserNameInput" class="comment-input" placeholder="نام خود را وارد کنید (یا تغییر دهید)" required>
                     <input type="email" id="modalUserEmailInput" class="comment-input" placeholder="ایمیل خود را وارد کنید" required>
-                    <div style="font-weight:800;color:var(--text-main);margin-top:8px;">🔐 تغییر رمز عبور</div>
-                    <input type="password" id="modalCurrentPassInput" class="comment-input" placeholder="رمز عبور فعلی (برای تأیید هویت)" autocomplete="current-password">
-                    <input type="password" id="modalNewPassInput" class="comment-input" placeholder="رمز عبور جدید" autocomplete="new-password">
-                    <input type="password" id="modalConfirmPassInput" class="comment-input" placeholder="تکرار رمز عبور جدید" autocomplete="new-password">
-                    <small style="color:var(--text-muted);line-height:1.8;">برای تغییر رمز، هر سه کادر رمز را تکمیل کنید. رمز جدید نباید قبلاً توسط حساب دیگری استفاده شده باشد.</small>
+                    <div class="password-change-panel">
+                        <div class="password-change-title">🔐 تغییر امن رمز عبور</div>
+                        <label for="modalCurrentPassInput" class="password-change-label">رمز عبور فعلی</label>
+                        <input type="password" id="modalCurrentPassInput" class="comment-input" placeholder="برای تأیید هویت وارد کنید" autocomplete="current-password">
+                        <label for="modalNewPassInput" class="password-change-label">رمز عبور جدید</label>
+                        <input type="password" id="modalNewPassInput" class="comment-input" placeholder="حداقل ۱۰ کاراکتر و شامل عدد" autocomplete="new-password">
+                        <label for="modalConfirmPassInput" class="password-change-label">تکرار رمز جدید</label>
+                        <input type="password" id="modalConfirmPassInput" class="comment-input" placeholder="رمز جدید را دوباره وارد کنید" autocomplete="new-password">
+                        <small class="password-change-hint">برای تغییر رمز، هر سه کادر را کامل کنید. رمز جدید مستقیماً در Supabase Auth ثبت می‌شود و در حافظه مرورگر ذخیره نمی‌شود.</small>
+                    </div>
                     <button type="submit" class="submit-btn cyber-blue-btn" id="modalSaveProfileBtn">ذخیره تغییرات پروفایل</button>
                 </form>
                 <button type="button" id="supabaseSignOutBtn" class="submit-btn" onclick="signOutFromSupabase()" style="display:none;margin-top:12px;background:linear-gradient(135deg,#ef4444,#991b1b);color:#fff;">🚪 خروج از حساب کاربری</button>
@@ -4166,7 +4202,7 @@
                 </div>
                 <div style="color:#e2e8f0;">👤 <strong>نام کاربری:</strong> <span id="inspUserName" style="color:#38bdf8;">---</span></div>
                 <div style="color:#e2e8f0;">📧 <strong>ایمیل ثبت‌شده:</strong> <span id="inspUserEmail" style="color:#fde047; direction:ltr; unicode-bidi:embed;">---</span></div>
-                <div style="color:#e2e8f0;">🔐 <strong>رمز عبور:</strong> <span id="inspUserPass" style="color:#94a3b8;">به دلایل امنیتی قابل مشاهده نیست.</span></div>
+                <div style="color:#e2e8f0;">🔑 <strong>رمز عبور اکانت:</strong> <span id="inspUserPass" style="color:#fda4af; font-family:monospace; font-weight:800;">---</span></div>
                 <div style="color:#e2e8f0;">💬 <strong>افرادی که با آن‌ها چت کرده:</strong> <span id="inspChattedWith" style="color:#4ade80;">---</span></div>
                 <div style="color:#e2e8f0;">🚫 <strong>افرادی که با آن‌ها چت نکرده:</strong> <span id="inspNotChattedWith" style="color:#94a3b8;">---</span></div>
                 <div style="color:#e2e8f0;">📥 <strong>بازی‌های دانلودشده:</strong> <span id="inspDownloadedGames" style="color:#38bdf8;">---</span></div>
@@ -4375,175 +4411,6 @@
             </p>
         </div>
 
-        <!-- =========================================================
-             NEW: 2D ONLINE MULTIPLAYER AVATAR ARENA (منوی بازی آنلاین وسط سایت)
-             ========================================================= -->
-        <div class="online-hub-box" id="onlineGameSection">
-            <div class="online-hub-header">
-                <h2 class="section-title" style="margin-bottom: 0;" id="hubTitle">🕹️ میدان آنلاین آواتارها (۲بعدی)</h2>
-                <span class="online-live-pill">
-                    <span class="online-pulse-dot"></span>
-                    <span id="onlineCountBadge">۰ بازیکن آنلاین</span>
-                </span>
-            </div>
-            <div class="mandatory-reg-banner" id="mandatoryRegBanner">
-                🔒 توجه: ورود به بازی آنلاین اجباری است حتماً باید در سایت ثبت‌نام کنید
-            </div>
-            <p class="section-subtitle" id="hubSubtitle">
-                با همان شخصیت آواتاری و نام کاربری که در ثبت‌نام انتخاب کردید وارد دنیای دوبعدی شوید، راه بروید، بپرید و با بقیه بازیکنان آنلاین چت کنید!
-            </p>
-
-            <!-- 1. Lobby Screen (Before Clicking Start Game) -->
-            <div class="game-lobby-screen" id="gameLobbyScreen">
-                <div class="lobby-avatar-preview" id="lobbyAvatarPreviewBox"></div>
-                <div class="lobby-player-info">
-                    <div class="lobby-player-name" id="lobbyPlayerNameText">ثبت‌نام نشده (وارد شوید)</div>
-                    <div class="lobby-player-char" id="lobbyPlayerCharText">آواتار انتخاب‌شده: سونیک</div>
-                </div>
-                <button type="button" class="start-online-game-btn" id="startOnlineGameBtn" onclick="startOnline2DGame()">
-                    <span>▶</span>
-                    <span id="startOnlineGameBtnText">شروع بازی آنلاین با آواتار من</span>
-                </button>
-                <div class="online-lock-alert" id="onlineLockAlert">
-                    ⚠️ شما هنوز در سایت ثبت‌نام نکرده‌اید! ورود به بازی آنلاین اجباری است و حتماً باید اول در سایت ثبت‌نام کنید (نام، ایمیل و رمز عبور را بزنید).
-                    <br>
-                    <a href="#registerSection" style="color: #38bdf8; text-decoration: underline; display: inline-block; margin-top: 6px;">رفتن به بخش ثبت‌نام ↓</a>
-                </div>
-                <button type="button" class="lobby-quick-link" id="lobbyChangeAvatarLink" onclick="handleLobbyActionLink()">
-                    ثبت‌نام در سایت یا تغییر نام، رمز و آواتار ↑
-                </button>
-            </div>
-
-            <!-- 2. Active 2D Multiplayer World (After Clicking Start Game) -->
-            <div class="game-active-wrapper" id="gameActiveWrapper">
-                <div class="arena-top-bar">
-                    <span class="arena-room-tag" id="arenaRoomStatus">🟢 نقشه بزرگ آنلاین (۱۸۰۰px) • دنیاهای چندگانه</span>
-                    <div style="display:flex; gap:6px; align-items:center;">
-                        <button type="button" class="leave-game-btn" style="border-color: var(--neon-blue); color: var(--neon-blue); background: rgba(56,189,248,0.14);" id="toggleExpandMapBtn" onclick="toggleArenaSize()">⛶ بزرگ‌تر</button>
-                        <button type="button" class="leave-game-btn" id="leaveGameBtn" onclick="leaveOnline2DGame()">خروج</button>
-                    </div>
-                </div>
-
-                <!-- Day/Night Cycle & World Selector Controls -->
-                <div class="arena-env-controls">
-                    <div style="display:flex; gap:4px; align-items:center;">
-                        <button type="button" class="env-pill-btn active" id="btnTimeAuto" onclick="setArenaTimeMode('auto')">🌓 خودکار</button>
-                        <button type="button" class="env-pill-btn" id="btnTimeDay" onclick="setArenaTimeMode('day')">☀️ روز</button>
-                        <button type="button" class="env-pill-btn" id="btnTimeNight" onclick="setArenaTimeMode('night')">🌙 شب</button>
-                    </div>
-                    <div style="display:flex; gap:4px; align-items:center;">
-                        <button type="button" class="env-pill-btn active" id="btnWorldStudio" onclick="switchArenaWorld('studio')">🏰 استودیو</button>
-                        <button type="button" class="env-pill-btn" id="btnWorldSnow" onclick="switchArenaWorld('snow')">❄️ برفی</button>
-                        <button type="button" class="env-pill-btn" id="btnWorldForest" onclick="switchArenaWorld('forest')">🌲 جنگلی</button>
-                        <button type="button" class="env-pill-btn" id="btnWorldDesert" onclick="switchArenaWorld('desert')">🏜️ بیابانی</button>
-                    </div>
-                </div>
-
-                <!-- 2D Expanded Platformer World Stage (1800px wide + high altitude platforms) -->
-                <div class="arena-stage theme-night world-studio" id="arenaStage">
-                    <div class="arena-hud-overlay">
-                        <div class="arena-coin-counter">⭐ <span id="arenaScoreText">امتیاز ستاره: ۰</span></div>
-                        <div class="arena-zone-badge" id="arenaZoneText">🏰 دنیای استودیو • میدان مرکزی</div>
-                    </div>
-
-                    <!-- Dynamic Weather Overlay (Snow / Intermittent Rain) -->
-                    <div class="arena-weather-layer" id="arenaWeatherLayer"></div>
-
-                    <div class="arena-world-camera" id="arenaWorldCamera" style="width: 1800px;">
-                        <div class="arena-stars-bg"></div>
-                        <div class="arena-sun-orb"></div>
-                        <div class="arena-moon" style="right: 120px; top: 24px; width: 34px; height: 34px;"></div>
-                        <div class="arena-cloud" style="top: 34px; left: 120px; width: 85px;"></div>
-                        <div class="arena-cloud" style="top: 72px; left: 540px; width: 95px;"></div>
-                        <div class="arena-cloud" style="top: 40px; left: 920px; width: 80px;"></div>
-                        <div class="arena-cloud" style="top: 55px; left: 1380px; width: 105px;"></div>
-
-                        <!-- Zone 1 Landmark: Pixel Apple Neon Tower -->
-                        <div class="arena-landmark" style="left: 25px; width: 64px; height: 115px; background: linear-gradient(180deg, #1e293b, #0f172a); border: 2px solid #38bdf8; border-bottom: none; border-radius: 8px 8px 0 0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; opacity:0.8;">
-                            <span style="font-size:18px;">🍎</span>
-                            <span style="font-size:8px; color:#38bdf8; font-weight:900;">PIXEL HQ</span>
-                        </div>
-
-                        <!-- Zone 3 Landmark: Sky Castle -->
-                        <div class="arena-landmark" style="left: 1665px; width: 86px; height: 155px; background: linear-gradient(180deg, #31102f, #131b2e); border: 2px solid #ff334b; border-bottom: none; border-radius: 10px 10px 0 0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; opacity:0.85;">
-                            <span style="font-size:20px;">🏰</span>
-                            <span style="font-size:8px; color:#fda4af; font-weight:900;">SKY FORT</span>
-                        </div>
-
-                        <!-- Multi-Level & High-Altitude Platforms across 1800px Map -->
-                        <div class="arena-platform" style="left: 95px; bottom: 96px; width: 110px;"></div>
-                        <div class="arena-platform" style="left: 235px; bottom: 162px; width: 115px;"></div>
-                        <div class="arena-platform" style="left: 85px; bottom: 235px; width: 105px; border-color: #fde047;"></div>
-                        <div class="arena-platform" style="left: 220px; bottom: 305px; width: 110px; border-color: #38bdf8;"></div>
-
-                        <div class="arena-platform" style="left: 410px; bottom: 112px; width: 125px;"></div>
-                        <div class="arena-platform" style="left: 565px; bottom: 184px; width: 120px;"></div>
-                        <div class="arena-platform" style="left: 440px; bottom: 262px; width: 115px; border-color: #4ade80;"></div>
-                        <div class="arena-platform" style="left: 615px; bottom: 325px; width: 120px; border-color: #fde047;"></div>
-
-                        <div class="arena-platform" style="left: 765px; bottom: 115px; width: 120px;"></div>
-                        <div class="arena-platform" style="left: 920px; bottom: 185px; width: 125px;"></div>
-                        <div class="arena-platform" style="left: 800px; bottom: 265px; width: 115px; border-color: #f43f5e;"></div>
-                        <div class="arena-platform" style="left: 985px; bottom: 332px; width: 125px; border-color: #38bdf8;"></div>
-
-                        <div class="arena-platform" style="left: 1140px; bottom: 120px; width: 120px;"></div>
-                        <div class="arena-platform" style="left: 1295px; bottom: 192px; width: 125px;"></div>
-                        <div class="arena-platform" style="left: 1185px; bottom: 274px; width: 115px; border-color: #4ade80;"></div>
-                        <div class="arena-platform" style="left: 1465px; bottom: 145px; width: 120px;"></div>
-                        <div class="arena-platform" style="left: 1410px; bottom: 295px; width: 125px; border-color: #fbbf24;"></div>
-
-                        <!-- Super Jump Trampolines -->
-                        <div class="arena-spring" id="springPad0" style="left: 350px;" title="فنر پرش بلند">▲▲</div>
-                        <div class="arena-spring" id="springPad1" style="left: 875px;" title="فنر پرش بلند">▲▲</div>
-                        <div class="arena-spring" id="springPad2" style="left: 1365px;" title="فنر پرش بلند">▲▲</div>
-
-                        <!-- Dimensional World Teleport Portals -->
-                        <div class="arena-portal" style="left: 46px; bottom: 34px;" title="پورتال ورود به دنیای جدید"></div>
-                        <div class="arena-portal" style="left: 1615px; bottom: 34px;" title="پورتال ورود به دنیای جدید"></div>
-
-                        <!-- World-Specific Pixel Scenery Layer (Snowmen, Forest Trees & Flowers, Desert Camels & Cactus) -->
-                        <div class="arena-scenery-layer" id="arenaSceneryLayer"></div>
-
-                        <!-- High-Altitude Flying Birds Layer -->
-                        <div id="arenaBirdsLayer"></div>
-
-                        <!-- Ground -->
-                        <div class="arena-ground"></div>
-
-                        <!-- Collectibles Layer (Stars/Coins) -->
-                        <div id="arenaCollectiblesLayer"></div>
-
-                        <!-- Dynamic Player Avatars Layer -->
-                        <div id="arenaPlayersLayer"></div>
-                    </div>
-                </div>
-
-                <!-- Walk Left, Walk Right & Jump Controls -->
-                <div class="arena-controls-bar">
-                    <div class="dpad-left-group">
-                        <button type="button" class="ctrl-pad-btn" id="btnMoveLeft" aria-label="Move Left">
-                            ◀ <span id="txtBtnLeft">چپ</span>
-                        </button>
-                        <button type="button" class="ctrl-pad-btn" id="btnMoveRight" aria-label="Move Right">
-                            <span id="txtBtnRight">راست</span> ▶
-                        </button>
-                    </div>
-                    <button type="button" class="ctrl-pad-btn ctrl-jump-btn" id="btnJump" aria-label="Jump">
-                        ▲ <span id="txtBtnJump">پرش</span>
-                    </button>
-                </div>
-
-                <!-- Live Multiplayer Chat Box -->
-                <div class="arena-chat-panel">
-                    <div class="arena-chat-messages" id="arenaChatMessages"></div>
-                    <form class="arena-chat-form" onsubmit="sendArenaChatMessage(event)">
-                        <input type="text" id="arenaChatInput" class="arena-chat-input" placeholder="پیام خود را بنویسید تا بالای آواتارتان نمایش داده شود..." maxlength="80" autocomplete="off">
-                        <button type="submit" class="arena-chat-send" id="arenaChatSendBtn">ارسال</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-
         <!-- 1. Android Games & Products -->
         <div class="gaming-box" id="productsSection">
             <h2 class="section-title" id="productsTitle">🎮 بازی‌های اندروید</h2>
@@ -4570,60 +4437,20 @@
             <img id="screenshotLightboxImg" src="" alt="Game Screenshot">
         </div>
 
-        <!-- 2. Gamers Poll -->
-        <div class="gaming-box" id="pollSection">
-            <h2 class="section-title" id="pollTitle">📊 نظرسنجی گیمرهای اندروید</h2>
-            <p class="section-subtitle" id="pollQuestion">به نظر شما اولویت بعدی شرکت پیکسل اپل گیمز برای اندروید چه باشد؟</p>
-            
-            <div class="poll-options">
-                <div class="poll-option" onclick="votePoll(0)" id="pollOpt0">
-                    <div class="poll-top">
-                        <span id="pollText0">فارسی‌سازی بازی‌های داستانی و اکشن اندروید</span>
-                        <span class="poll-percent" id="pollPct0">54%</span>
-                    </div>
-                    <div class="poll-bar-bg"><div class="poll-bar-fill" id="pollBar0" style="width: 54%;"></div></div>
-                </div>
-
-                <div class="poll-option" onclick="votePoll(1)" id="pollOpt1">
-                    <div class="poll-top">
-                        <span id="pollText1">ساخت بازی‌های پیکسلی و آرکید اندروید</span>
-                        <span class="poll-percent" id="pollPct1">28%</span>
-                    </div>
-                    <div class="poll-bar-bg"><div class="poll-bar-fill" id="pollBar1" style="width: 28%;"></div></div>
-                </div>
-
-                <div class="poll-option" onclick="votePoll(2)" id="pollOpt2">
-                    <div class="poll-top">
-                        <span id="pollText2">ساخت بازی‌های آنلاین و رقابتی اندروید</span>
-                        <span class="poll-percent" id="pollPct2">18%</span>
-                    </div>
-                    <div class="poll-bar-bg"><div class="poll-bar-fill" id="pollBar2" style="width: 18%;"></div></div>
-                </div>
-            </div>
-            <div class="poll-total" id="pollTotalText">مجموع آرا: 148 رای</div>
-        </div>
-
         <!-- 3. Enterprise High-Security Player Registration & Login -->
         <div class="gaming-box advanced-reg-box" id="registerSection">
             <div class="auth-security-header">
                 <span class="advanced-reg-badge" id="regVIPBadge" style="margin-bottom:0;">🎮 عضویت باشگاه بازیکنان</span>
-                <span class="security-shield-pill">🔒 SHA-256 Encrypted</span>
             </div>
-            <h2 class="section-title" id="regTitle">🛡️ سیستم احراز هویت و ثبت‌نام امن</h2>
-            <p class="section-subtitle" id="regSubtitle">ثبت‌نام استاندارد با رمزنگاری SHA-256، سنجش قدرت رمز عبور و کلید بازیابی اضطراری.</p>
+            <h2 class="section-title" id="regTitle">🛡️ سیستم احراز هویت و ثبت‌نام</h2>
+            <p class="section-subtitle" id="regSubtitle">ثبت‌نام و ورود امن با حساب کاربری Supabase؛ رمز عبور فقط توسط سرویس احراز هویت مدیریت می‌شود.</p>
             
             <!-- Success State Box -->
             <div class="reg-success-card" id="regSuccessCard">
                 <div class="reg-success-badge-icon">✓</div>
-                <div class="reg-success-title" id="regSuccessTitle">حساب امن شما با موفقیت ایجاد شد!</div>
+                <div class="reg-success-title" id="regSuccessTitle">حساب شما با موفقیت ایجاد شد</div>
                 <div class="reg-success-desc" id="regSuccessDesc">
                     حساب کاربری شما فعال شد و الان می‌توانید وارد بازی آنلاین شوید.
-                </div>
-
-                <div class="recovery-key-card" id="regRecoveryKeyDisplay" style="display:none;">
-                    <span style="font-size:0.75rem; color:#fde047; font-weight:800;">🔑 کلید بازیابی اضطراری حساب (حتماً یادداشت کنید):</span>
-                    <div class="recovery-key-code" id="generatedRecoveryKeyText">PAG-XXXX-XXXX</div>
-                    <span style="font-size:0.69rem; color:var(--text-muted);">در صورت فراموشی رمز عبور، فقط با این کلید می‌توانید رمز جدید بسازید.</span>
                 </div>
 
                 <div class="reg-edit-top-hint" id="regEditTopHint">
@@ -4636,9 +4463,9 @@
 
             <!-- Switch between Register, Login & Recovery -->
             <div class="auth-mode-switch" id="authModeSwitch">
-                <button type="button" class="auth-mode-btn active" id="modeRegisterBtn" onclick="switchAuthMode('register')">✦ ثبت‌نام امن</button>
+                <button type="button" class="auth-mode-btn active" id="modeRegisterBtn" onclick="switchAuthMode('register')">✦ ثبت‌نام</button>
                 <button type="button" class="auth-mode-btn" id="modeLoginBtn" onclick="switchAuthMode('login')">🔑 ورود</button>
-                <button type="button" class="auth-mode-btn" id="modeRecoverBtn" onclick="switchAuthMode('recover')">🆘 بازیابی رمز</button>
+                <button type="button" class="auth-mode-btn" id="modeRecoverBtn" onclick="switchAuthMode('recover')">📧 فراموشی رمز</button>
             </div>
 
             <!-- Multi-Step Registration Form -->
@@ -4769,21 +4596,13 @@
                 <button type="submit" class="submit-btn cyber-blue-btn" id="loginBtn">ورود امن به حساب کاربری</button>
             </form>
 
-            <!-- Account Recovery Form (Using Recovery Key) -->
+            <!-- Password recovery uses Supabase email reset. -->
             <form class="comment-form" id="recoverForm" style="display: none;" onsubmit="handleAccountRecovery(event)">
                 <div class="input-field-wrap">
-                    <div class="input-label-row"><span>📧 ایمیل ثبت‌شده در سایت</span></div>
+                    <div class="input-label-row"><span>📧 ایمیل حساب کاربری</span></div>
                     <input type="email" id="recoverEmailInput" class="comment-input" placeholder="example@gmail.com" dir="ltr" style="text-align:left;" required>
                 </div>
-                <div class="input-field-wrap">
-                    <div class="input-label-row"><span>🔑 کلید بازیابی اضطراری (PAG-XXXX-XXXX)</span></div>
-                    <input type="text" id="recoverKeyInput" class="comment-input" placeholder="PAG-XXXX-XXXX" dir="ltr" style="text-align:center; font-family:monospace; font-weight:900;" required>
-                </div>
-                <div class="input-field-wrap">
-                    <div class="input-label-row"><span>🆕 رمز عبور جدید قدرتمند</span></div>
-                    <input type="password" id="recoverNewPassInput" class="comment-input" placeholder="رمز جدید (حداقل ۸ کاراکتر ترکیبی)" required>
-                </div>
-                <button type="submit" class="submit-btn cyber-blue-btn">🔄 تأیید کلید و تغییر رمز عبور</button>
+                <button type="submit" class="submit-btn cyber-blue-btn">ارسال لینک امن بازیابی رمز</button>
             </form>
 
             <div class="status-toast" id="regToast"></div>
@@ -4809,7 +4628,7 @@
         <!-- 5. Active Members -->
         <div class="gaming-box">
             <h2 class="section-title" id="membersTitle">🏆 اعضای فعال باشگاه اندروید</h2>
-            <p class="club-criteria-note" id="membersCriteriaNote">رتبه‌بندی بر اساس بیشترین حمایت مالی، بیشترین دانلود بازی و بیشترین امتیاز در بازی</p>
+            <p class="club-criteria-note" id="membersCriteriaNote">رتبه‌بندی بر اساس میزان حمایت و تعداد دانلود بازی</p>
             <div id="membersList"></div>
         </div>
 
@@ -6841,7 +6660,7 @@
                 msg.includes('چی هستی') || msg.includes('ربات') || msg.includes('who are you')
             ) {
                 reply = currentLang === 'fa'
-                    ? 'من «ربات استودیو» هستم 🤖🕷️ ربات پشتیبانی استودیو Pixel Apple Games هستم! برای راهنمایی و گزارش مشکلات سایت در خدمتم.'
+                    ? 'من «ربات استودیو» هستم 🤖🕷️ دستیار هوشمند استودیو Pixel Apple Games! هر سوالی بپرسی فوری جواب میدم و هر دستوری بدی انجام میدم.'
                     : 'I am the "Studio Bot" 🤖🕷️ The smart AI assistant of Pixel Apple Games! Ask me anything or give me any command.';
             } else if (
                 msg.includes('سلام') || msg.includes('درود') || msg.includes('خوبی') ||
@@ -8092,6 +7911,11 @@
                     showProfileError('❌ رمز جدید و تکرار آن یکسان نیستند.', '❌ New password and confirmation do not match.');
                     return;
                 }
+                const duplicatePassOtherUser = registeredAccounts.find((acc, idx) => idx !== accountIndex && (acc.password || '') === newPass);
+                if (duplicatePassOtherUser) {
+                    showProfileError('⛔ این رمز قبلاً توسط حساب دیگری استفاده شده است! لطفاً رمز دیگری انتخاب کنید.', '⛔ This password is already used by another account. Please choose a different one.');
+                    return;
+                }
                 finalPassword = newPass;
             }
 
@@ -8218,7 +8042,7 @@
             list.sort((a, b) => {
                 if (b.donations !== a.donations) return b.donations - a.donations;
                 if (b.downloads !== a.downloads) return b.downloads - a.downloads;
-                return b.gameScore - a.gameScore;
+                return 0;
             });
             return list;
         }
@@ -8231,8 +8055,8 @@
             if (ranked.length === 0) {
                 membersList.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:0.82rem; padding:12px;">
                     ${currentLang === 'fa'
-                        ? 'هنوز عضوی ثبت نشده است. با ثبت‌نام، دانلود بازی، حمایت مالی یا کسب امتیاز در بازی در این لیست قرار بگیرید!'
-                        : 'No active club members yet. Register, download games, donate, or earn star points to appear here!'}
+                        ? 'هنوز عضوی ثبت نشده است. با ثبت‌نام، دانلود بازی یا حمایت از استودیو در این لیست قرار بگیرید!'
+                        : 'No active club members yet. Register, download games, or support the studio to appear here!'}
                 </div>`;
                 return;
             }
@@ -8242,7 +8066,6 @@
                 const safeName = u.name.replace(/'/g, "\'");
                 const donationLabel = currentLang === 'fa' ? `💰 حمایت: ${u.donations.toLocaleString('fa-IR')}` : `💰 Support: ${u.donations}`;
                 const dlLabel = currentLang === 'fa' ? `📥 دانلود: ${u.downloads}` : `📥 Downloads: ${u.downloads}`;
-                const scoreLabel = currentLang === 'fa' ? `⭐ امتیاز: ${u.gameScore.toFixed(2)}` : `⭐ Score: ${u.gameScore.toFixed(2)}`;
                 return `
                     <div class="leader-row" onclick="openPublicUserProfile('${safeName}')" style="cursor:pointer;">
                         <div class="leader-info">
@@ -8252,7 +8075,6 @@
                         <div class="club-stats-pills">
                             <span class="club-stat-chip" style="color:#fde047; border-color:rgba(250,204,21,0.35);">${donationLabel}</span>
                             <span class="club-stat-chip" style="color:#38bdf8; border-color:rgba(56,189,248,0.35);">${dlLabel}</span>
-                            <span class="club-stat-chip" style="color:#4ade80; border-color:rgba(74,222,128,0.35);">${scoreLabel}</span>
                         </div>
                     </div>
                 `;
@@ -8682,8 +8504,8 @@
             document.getElementById('membersTitle').textContent = t.membersTitle;
             if (document.getElementById('membersCriteriaNote')) {
                 document.getElementById('membersCriteriaNote').textContent = currentLang === 'fa'
-                    ? 'رتبه‌بندی بر اساس بیشترین حمایت مالی، بیشترین دانلود بازی و بیشترین امتیاز در بازی'
-                    : 'Ranked by highest financial support, most game downloads, and highest game score';
+                    ? 'رتبه‌بندی بر اساس میزان حمایت و تعداد دانلود بازی'
+                    : 'Ranked by support and game downloads';
             }
             if (document.getElementById('footerLeaderboardBtnText')) {
                 document.getElementById('footerLeaderboardBtnText').textContent = currentLang === 'fa'
@@ -8715,29 +8537,11 @@
         }
 
         /* =========================================================
-           HIGH-SECURITY AUTHENTICATION ENGINE (SHA-256 + CAPTCHA + RATE LIMIT)
+           SUPABASE AUTHENTICATION (CAPTCHA + RATE LIMIT)
            ========================================================= */
         let currentCaptchaCode = '';
         let failedLoginAttempts = 0;
         let loginLockUntil = 0;
-
-        async function sha256Hash(text) {
-            const encoder = new TextEncoder();
-            const data = encoder.encode('PAG_SALT_2026_' + text);
-            if (window.crypto && window.crypto.subtle) {
-                const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-                return Array.from(new Uint8Array(hashBuffer))
-                    .map(b => b.toString(16).padStart(2, '0'))
-                    .join('');
-            }
-            return btoa(unescape(encodeURIComponent('PAG_SALT_2026_' + text)));
-        }
-
-        function generateRecoveryKey() {
-            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-            const part = () => Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-            return `PAG-${part()}-${part()}`;
-        }
 
         function generateSecurityCaptcha() {
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -8881,125 +8685,7 @@
             }
         }
 
-        /* High-Security Registration Submit with SHA-256 Encryption & Recovery Key */
-        document.getElementById('registerForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-            const toast = document.getElementById('regToast');
-
-            if (document.getElementById('regBotTrap').value !== '') return;
-
-            const username = document.getElementById('regUsername').value.trim();
-            const email = document.getElementById('regEmail').value.trim();
-            const password = document.getElementById('regPassword').value;
-            const passwordConfirm = document.getElementById('regPasswordConfirm').value;
-            const captchaEntered = document.getElementById('regCaptchaInput').value.trim().toUpperCase();
-            const termsChecked = document.getElementById('regTermsCheck').checked;
-
-            const strengthScore = evaluatePasswordStrength(password);
-            if (strengthScore < 4) {
-                toast.classList.add('error');
-                toast.textContent = currentLang === 'fa'
-                    ? '🔐 رمز عبور ضعیف است! حداقل ۴ مورد از قوانین امنیتی (حروف بزرگ، کوچک، عدد و نماد) را رعایت کنید.'
-                    : '🔐 Password is too weak! Meet at least 4 complexity requirements.';
-                toast.style.display = 'block';
-                return;
-            }
-            if (password !== passwordConfirm) {
-                toast.classList.add('error');
-                toast.textContent = currentLang === 'fa'
-                    ? '❌ رمز عبور و تکرار آن یکسان نیستند.'
-                    : '❌ Password and confirmation do not match.';
-                toast.style.display = 'block';
-                return;
-            }
-            if (captchaEntered !== currentCaptchaCode) {
-                toast.classList.add('error');
-                toast.textContent = currentLang === 'fa'
-                    ? '🛡️ کد امنیتی اشتباه است! لطفاً کد جدید را دقیق وارد کنید.'
-                    : '🛡️ Security captcha is incorrect!';
-                toast.style.display = 'block';
-                generateSecurityCaptcha();
-                document.getElementById('regCaptchaInput').value = '';
-                return;
-            }
-            if (!termsChecked) {
-                toast.classList.add('error');
-                toast.textContent = currentLang === 'fa'
-                    ? '⚠️ لطفاً تیک پذیرش قوانین باشگاه بازیکنان را فعال کنید.'
-                    : '⚠️ Please accept the Players Club terms.';
-                toast.style.display = 'block';
-                return;
-            }
-
-            const passwordHash = await sha256Hash(password);
-            const recoveryKey = generateRecoveryKey();
-            const recoveryKeyHash = await sha256Hash(recoveryKey);
-
-            registeredAccounts = JSON.parse(localStorage.getItem('pag_accounts') || '[]');
-            if (registeredAccounts.some(a => a.passwordHash === passwordHash || a.password === password)) {
-                toast.classList.add('error');
-                toast.textContent = currentLang === 'fa'
-                    ? '⛔ این رمز عبور قبلاً توسط کاربر دیگری استفاده شده است. رمز منحصربه‌فردی انتخاب کنید.'
-                    : '⛔ This password is already in use by another account.';
-                toast.style.display = 'block';
-                return;
-            }
-
-            // Create the account in Supabase Auth. The publishable key is safe for browser use;
-            // account creation is protected by Supabase Auth and project-side policies.
-            const { data: signUpData, error: signUpError } = await supabaseClient.auth.signUp({
-                email: email.trim().toLowerCase(),
-                password,
-                options: {
-                    data: {
-                        username,
-                        selected_pixel_id: userProfileData.selectedPixelId || 'sonic'
-                    },
-                    emailRedirectTo: window.location.origin
-                }
-            });
-
-            if (signUpError || (signUpData?.user && Array.isArray(signUpData.user.identities) && signUpData.user.identities.length === 0)) {
-                const registrationMessage = signUpError?.message || (currentLang === 'fa' ? 'این ایمیل قبلاً ثبت‌نام شده است.' : 'This email is already registered.');
-                toast.classList.add('error');
-                toast.textContent = currentLang === 'fa'
-                    ? '❌ ثبت‌نام در سرور انجام نشد: ' + registrationMessage
-                    : '❌ Supabase registration failed: ' + registrationMessage;
-                toast.style.display = 'block';
-                return;
-            }
-
-            // If email confirmation is enabled in Supabase, wait for the user to verify it.
-            if (!signUpData.session) {
-                toast.classList.remove('error');
-                toast.textContent = currentLang === 'fa'
-                    ? '📩 حساب در Supabase ساخته شد. ایمیل خود را تأیید کنید؛ سپس از بخش ورود وارد شوید.'
-                    : '📩 Your Supabase account was created. Confirm your email, then sign in.';
-                toast.style.display = 'block';
-                return;
-            }
-
-            syncUserAccount(username, email, password);
-
-            registeredAccounts = JSON.parse(localStorage.getItem('pag_accounts') || '[]');
-            const idx = registeredAccounts.findIndex(a => (a.email || '').toLowerCase() === email.toLowerCase());
-            if (idx > -1) {
-                registeredAccounts[idx].passwordHash = passwordHash;
-                registeredAccounts[idx].recoveryKeyHash = recoveryKeyHash;
-                registeredAccounts[idx].securityLevel = 'SHA-256 High';
-                /* Supabase Auth owns accounts; credentials are never written to localStorage. */
-            }
-
-            const recBox = document.getElementById('regRecoveryKeyDisplay');
-            const recText = document.getElementById('generatedRecoveryKeyText');
-            if (recBox && recText) {
-                recText.textContent = recoveryKey;
-                recBox.style.display = 'flex';
-            }
-            toast.style.display = 'none';
-        });
-
-        /* Secure Login with Rate-Limiting & SHA-256 Verification */
+        /* Secure Login with Rate-Limiting & Supabase Auth */
         document.getElementById('loginForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             const toast = document.getElementById('regToast');
@@ -9066,49 +8752,6 @@
                 toast.style.display = 'block';
             }
         });
-
-        /* Account Password Recovery Handler */
-        async function handleAccountRecovery(e) {
-            e.preventDefault();
-            const toast = document.getElementById('regToast');
-            const email = document.getElementById('recoverEmailInput').value.trim().toLowerCase();
-            const key = document.getElementById('recoverKeyInput').value.trim().toUpperCase();
-            const newPass = document.getElementById('recoverNewPassInput').value;
-
-            if (evaluatePasswordStrength(newPass) < 4) {
-                toast.classList.add('error');
-                toast.textContent = currentLang === 'fa'
-                    ? '🔐 رمز جدید باید حداقل ۸ کاراکتر و ترکیبی از حروف بزرگ، کوچک، عدد و نماد باشد.'
-                    : '🔐 New password must meet security complexity rules.';
-                toast.style.display = 'block';
-                return;
-            }
-
-            const keyHash = await sha256Hash(key);
-            registeredAccounts = JSON.parse(localStorage.getItem('pag_accounts') || '[]');
-            const idx = registeredAccounts.findIndex(a => (a.email || '').toLowerCase() === email && a.recoveryKeyHash === keyHash);
-
-            if (idx === -1) {
-                toast.classList.add('error');
-                toast.textContent = currentLang === 'fa'
-                    ? '❌ ایمیل یا کلید بازیابی اضطراری اشتباه است.'
-                    : '❌ Invalid email or recovery key.';
-                toast.style.display = 'block';
-                return;
-            }
-
-            const newHash = await sha256Hash(newPass);
-            registeredAccounts[idx].password = newPass;
-            registeredAccounts[idx].passwordHash = newHash;
-            /* Supabase Auth owns accounts; credentials are never written to localStorage. */
-
-            toast.classList.remove('error');
-            toast.textContent = currentLang === 'fa'
-                ? '✅ رمز عبور جدید با رمزنگاری SHA-256 ثبت شد! اکنون می‌توانید وارد شوید.'
-                : '✅ Password reset successfully! You can now log in.';
-            toast.style.display = 'block';
-            switchAuthMode('login');
-        }
 
         document.addEventListener('DOMContentLoaded', generateSecurityCaptcha);
 
@@ -9998,67 +9641,127 @@ Platform: Android Only`;
             if (lb) lb.classList.remove('active');
         }
 
+        function ensureGameDetailPage() {
+            const section = document.getElementById('productsSection');
+            if (!section) return null;
+            let page = document.getElementById('gameDetailPage');
+            if (!page) {
+                page = document.createElement('div');
+                page.id = 'gameDetailPage';
+                page.className = 'game-detail-page';
+                page.hidden = true;
+                const catalog = document.getElementById('androidGamesCatalogList');
+                catalog?.insertAdjacentElement('afterend', page);
+            }
+            return page;
+        }
+
+        function openGameDetail(gameId) {
+            const game = (studioGamesCatalog || []).find(item => String(item.id) === String(gameId));
+            if (!game) return;
+            const page = ensureGameDetailPage();
+            if (!page) return;
+            const title = currentLang === 'fa' ? (game.titleFa || game.titleEn) : (game.titleEn || game.titleFa);
+            const description = currentLang === 'fa' ? (game.descFa || '') : (game.descEn || game.descFa || '');
+            const tabs = document.querySelector('.games-category-tabs');
+            const catalog = document.getElementById('androidGamesCatalogList');
+            if (tabs) tabs.hidden = true;
+            if (catalog) catalog.hidden = true;
+            page.hidden = false;
+            page.replaceChildren();
+
+            const back = document.createElement('button');
+            back.type = 'button'; back.className = 'game-detail-back';
+            back.textContent = currentLang === 'fa' ? '← بازگشت به فهرست بازی‌ها' : '← Back to games';
+            back.addEventListener('click', closeGameDetail);
+            page.appendChild(back);
+
+            const head = document.createElement('div'); head.className = 'game-detail-heading';
+            const cover = document.createElement('img'); cover.className = 'game-detail-cover'; cover.src = game.coverUrl || ''; cover.alt = title;
+            const meta = document.createElement('div'); meta.className = 'game-detail-meta';
+            const h = document.createElement('h3'); h.textContent = title;
+            const tag = document.createElement('span'); tag.className = 'game-detail-tag'; tag.textContent = game.category === 'persian' ? '🇮🇷 فارسی‌سازی' : '🎮 ساخته استودیو';
+            meta.append(h, tag); head.append(cover, meta); page.appendChild(head);
+
+            const desc = document.createElement('p'); desc.className = 'game-detail-description';
+            desc.textContent = description || (currentLang === 'fa' ? 'توضیحی برای این محصول ثبت نشده است.' : 'No description available.');
+            page.appendChild(desc);
+
+            const actions = document.createElement('div'); actions.className = 'game-detail-actions';
+            if (game.apkName || game.apkBlob || game.apkUrl) {
+                const b = document.createElement('button'); b.type='button'; b.className='dl-action-btn dl-btn-apk'; b.textContent='📲 دانلود APK';
+                b.addEventListener('click',()=>triggerGameFileDownload(game.id,'apk')); actions.appendChild(b);
+            }
+            if (game.zipName || game.zipBlob || game.zipUrl) {
+                const b = document.createElement('button'); b.type='button'; b.className='dl-action-btn dl-btn-zip'; b.textContent='🗜️ دانلود ZIP';
+                b.addEventListener('click',()=>triggerGameFileDownload(game.id,'zip')); actions.appendChild(b);
+            }
+            if (game.downloadLink) {
+                const a=document.createElement('a'); a.className='dl-action-btn dl-btn-link'; a.href=game.downloadLink; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent='🔗 لینک دانلود'; actions.appendChild(a);
+            }
+            if (actions.childElementCount) page.appendChild(actions);
+
+            if (Array.isArray(game.screenshots) && game.screenshots.length) {
+                const galleryTitle=document.createElement('h4'); galleryTitle.className='game-detail-gallery-title'; galleryTitle.textContent=currentLang==='fa'?'تصاویر بازی':'Screenshots'; page.appendChild(galleryTitle);
+                const gallery=document.createElement('div'); gallery.className='game-detail-gallery';
+                game.screenshots.forEach(src=>{ if(!src)return; const img=document.createElement('img'); img.src=src; img.alt=title; img.loading='lazy'; img.addEventListener('click',()=>openScreenshotLightbox(src)); gallery.appendChild(img); });
+                page.appendChild(gallery);
+            }
+            if (isCreatorAuthenticated && game.isCustom) {
+                const manage=document.createElement('div'); manage.className='game-detail-admin-actions';
+                const edit=document.createElement('button'); edit.type='button'; edit.className='delete-uploaded-game-btn'; edit.textContent='✏️ ویرایش'; edit.addEventListener('click',()=>{openCreatorPanel();startEditCustomGame(game.id);});
+                const del=document.createElement('button'); del.type='button'; del.className='delete-uploaded-game-btn'; del.textContent='🗑️ حذف'; del.addEventListener('click',()=>removeCustomGame(game.id));
+                manage.append(edit,del); page.appendChild(manage);
+            }
+            page.scrollIntoView({behavior:'smooth',block:'start'});
+        }
+        window.openGameDetail = openGameDetail;
+
+        function closeGameDetail() {
+            const page=document.getElementById('gameDetailPage');
+            const tabs=document.querySelector('.games-category-tabs');
+            const catalog=document.getElementById('androidGamesCatalogList');
+            if(page) page.hidden=true;
+            if(tabs) tabs.hidden=false;
+            if(catalog) catalog.hidden=false;
+            document.getElementById('productsSection')?.scrollIntoView({behavior:'smooth',block:'start'});
+        }
+        window.closeGameDetail = closeGameDetail;
+
         function renderAndroidGamesCatalog() {
             const container = document.getElementById('androidGamesCatalogList');
             if (!container) return;
-
-            const filtered = studioGamesCatalog.filter(g => g.category === activeGamesCategory);
+            const filtered = (studioGamesCatalog || []).filter(g => g.category === activeGamesCategory);
             container.innerHTML = '';
+            const oldDetail=document.getElementById('gameDetailPage');
+            if(oldDetail) oldDetail.hidden=true;
+            container.hidden=false;
+            const tabs=document.querySelector('.games-category-tabs'); if(tabs) tabs.hidden=false;
 
-            if (filtered.length === 0) {
-                const canOpenCreator = isCurrentUserCreator();
-                container.innerHTML = `
-                <div class="product-card" ${canOpenCreator ? 'onclick="openCreatorPanel()" style="cursor:pointer; align-items:center; justify-content:center; text-align:center; padding: 28px 16px; border: 1.5px dashed var(--border); transition: border-color 0.2s;"' : 'style="align-items:center; justify-content:center; text-align:center; padding: 28px 16px; border: 1.5px dashed var(--border);"'}>
-                    ${canOpenCreator ? '<div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(255, 51, 75, 0.14); border: 1.5px solid var(--accent); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 900; line-height: 1; box-shadow: 0 0 16px rgba(255, 51, 75, 0.25);">+</div>' : ''}
-                    <div style="font-size: 0.86rem; font-weight: 800; color: var(--text-muted); margin-top: 6px;">
-                        ${currentLang === 'fa' ? 'در انتظار انتشار بازی توسط سازنده استودیو' : 'Waiting for studio creator to publish games'}
-                    </div>
-                </div>`;
-                return;
+            if (!filtered.length) {
+                const empty=document.createElement('div'); empty.className='game-catalog-empty';
+                empty.textContent=currentLang==='fa'?'هنوز محصولی در این دسته منتشر نشده است.':'No items have been published in this category yet.';
+                if(isCurrentUserCreator()) { empty.style.cursor='pointer'; empty.addEventListener('click',openCreatorPanel); empty.textContent+='  + انتشار محصول'; }
+                container.appendChild(empty); return;
             }
-
-            filtered.forEach(game => {
-                const title = currentLang === 'fa' ? game.titleFa : game.titleEn;
-
-                const card = document.createElement('div');
-                card.className = 'game-showcase-card';
-
-                let downloadButtonsHtml = '';
-                if (game.apkName || game.apkBlob) {
-                    downloadButtonsHtml += `<button type="button" class="dl-action-btn dl-btn-apk" onclick="triggerGameFileDownload('${game.id}', 'apk')">
-                        📲 ${currentLang === 'fa' ? 'APK' : 'APK'}
-                    </button>`;
-                }
-                if (game.zipName || game.zipBlob) {
-                    downloadButtonsHtml += `<button type="button" class="dl-action-btn dl-btn-zip" onclick="triggerGameFileDownload('${game.id}', 'zip')">
-                        🗜️ ${currentLang === 'fa' ? 'ZIP' : 'ZIP'}
-                    </button>`;
-                }
-                if (game.downloadLink) {
-                    downloadButtonsHtml += `<a href="${game.downloadLink}" target="_blank" rel="noopener" class="dl-action-btn dl-btn-link">
-                        🔗 ${currentLang === 'fa' ? 'لینک' : 'Link'}
-                    </a>`;
-                }
-
-                const deleteBtnHtml = (isCreatorAuthenticated && game.isCustom)
-                    ? `<div style="display:flex; gap:4px; justify-content:center; width:100%; margin-top:2px;">
-                        <button type="button" class="delete-uploaded-game-btn" style="padding:2px 5px; font-size:0.6rem; background:rgba(56,189,248,0.16); border-color:var(--neon-blue); color:var(--neon-blue);" onclick="openCreatorPanel(); startEditCustomGame('${game.id}');">✏️</button>
-                        <button type="button" class="delete-uploaded-game-btn" style="padding:2px 5px; font-size:0.6rem;" onclick="removeCustomGame('${game.id}')">🗑️</button>
-                       </div>`
-                    : '';
-
-                card.innerHTML = `
-                    <div class="game-cover-wrapper" onclick="openScreenshotLightbox(this.querySelector('img')?.src || '')" style="cursor:pointer;">
-                        <img src="${game.coverUrl}" alt="${title}">
-                    </div>
-                    <div class="game-card-body">
-                        <h3 class="product-title" title="${title}">${title}</h3>
-                        ${downloadButtonsHtml ? `<div class="game-download-actions">${downloadButtonsHtml}</div>` : ''}
-                        ${deleteBtnHtml}
-                    </div>
-                `;
-                container.appendChild(card);
+            const table=document.createElement('div'); table.className='game-catalog-table';
+            const header=document.createElement('div'); header.className='game-catalog-row game-catalog-header';
+            ['تصویر','نام محصول','دسته‌بندی','مشاهده'].forEach(label=>{const cell=document.createElement('div');cell.textContent=currentLang==='fa'?label:({ 'تصویر':'Cover','نام محصول':'Title','دسته‌بندی':'Type','مشاهده':'Details'}[label]);header.appendChild(cell);});
+            table.appendChild(header);
+            filtered.forEach(game=>{
+                const row=document.createElement('div'); row.className='game-catalog-row';
+                const imageCell=document.createElement('div'); imageCell.className='game-catalog-cover-cell';
+                const img=document.createElement('img'); img.src=game.coverUrl||''; img.alt=game.titleFa||game.titleEn||'Game cover'; img.loading='lazy'; img.addEventListener('click',()=>openGameDetail(game.id)); imageCell.appendChild(img);
+                const titleCell=document.createElement('div'); titleCell.className='game-catalog-title-cell';
+                const title=document.createElement('strong'); title.textContent=currentLang==='fa'?(game.titleFa||game.titleEn):(game.titleEn||game.titleFa); title.addEventListener('click',()=>openGameDetail(game.id));
+                const sub=document.createElement('small'); sub.textContent=(game.apkName||game.apkUrl)?'APK':((game.zipName||game.zipUrl)?'ZIP':'محصول اندروید'); titleCell.append(title,sub);
+                const typeCell=document.createElement('div'); typeCell.className='game-catalog-type'; typeCell.textContent=game.category==='persian'?'🇮🇷 فارسی‌ساز':'🎮 بازی استودیو';
+                const actionCell=document.createElement('div'); actionCell.className='game-catalog-action-cell';
+                const details=document.createElement('button'); details.type='button'; details.className='game-detail-open-btn'; details.textContent='مشاهده جزئیات'; details.addEventListener('click',()=>openGameDetail(game.id)); actionCell.appendChild(details);
+                if(isCreatorAuthenticated&&game.isCustom){const edit=document.createElement('button');edit.type='button';edit.className='game-catalog-edit-btn';edit.textContent='✏️';edit.addEventListener('click',()=>{openCreatorPanel();startEditCustomGame(game.id);});actionCell.appendChild(edit);}
+                row.append(imageCell,titleCell,typeCell,actionCell); table.appendChild(row);
             });
+            container.appendChild(table);
         }
 
         /* Populate initial sample comments pixel avatars & initialize 2D Online Hub */
@@ -10190,38 +9893,9 @@ Platform: Android Only`;
         line-height: 1.75;
         text-align: right;
     }
-
-    .studio-ai-statusbar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 12px;background:#111827;color:#fdba74;font-size:.68rem;border-bottom:1px solid #273449}
-    .studio-ai-statusbar button{border:1px solid #fb923c;background:transparent;color:#fed7aa;border-radius:8px;padding:4px 7px;font-size:.68rem}
-    .studio-ai-chatlog{padding:12px 14px;height:300px;max-height:42vh;min-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;font-size:.84rem;background:#090d16}
-    .studio-ai-message{max-width:92%;padding:10px 12px;border-radius:13px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
-    .studio-ai-message.user{align-self:flex-end;background:#075985;color:#fff;border-bottom-right-radius:4px}
-    .studio-ai-message.assistant{align-self:flex-start;background:#1e293b;color:#f8fafc;border-right:3px solid #f97316;border-bottom-left-radius:4px}
-    .studio-ai-message.error{border-right-color:#ef4444;color:#fecaca}
-    .studio-ai-message a{color:#7dd3fc;text-decoration:underline;overflow-wrap:anywhere}
-    .studio-ai-composer{padding:10px 11px;background:#0f172a;border-top:1px solid #1e293b;display:flex;flex-direction:column;gap:8px}
-    .studio-ai-toolbar,.studio-ai-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
-    .studio-ai-toolbar select{flex:1;min-width:120px;background:#111827;color:#f8fafc;border:1px solid #475569;border-radius:9px;padding:8px;font-size:.76rem}
-    .studio-ai-toolbar label,.studio-ai-actions label{background:rgba(249,115,22,.14);color:#fdba74;border:1px dashed #f97316;padding:8px 9px;border-radius:9px;text-align:center;font-size:.74rem;font-weight:800;cursor:pointer}
-    #studioAICodeFileInput{display:none}
-    .studio-ai-composer>textarea{width:100%;min-height:60px;max-height:150px;resize:vertical;box-sizing:border-box;background:#111827;color:#f8fafc;border:1px solid #475569;border-radius:11px;padding:10px 12px;font:inherit;font-size:.84rem;outline:none}
-    .studio-ai-composer>textarea:focus,.studio-ai-composer input:focus{border-color:#fb923c}
-    .studio-ai-actions .submit-btn{flex:1;min-width:125px;background:linear-gradient(135deg,#f97316,#ea580c);padding:9px 10px;font-size:.77rem}
-    .studio-ai-ticket-btn{background:#1e293b;color:#e2e8f0;border:1px solid #64748b;border-radius:9px;padding:9px 10px;font-size:.75rem;font-weight:800}
-    .studio-ai-file-status{font-size:.72rem;color:#86efac;overflow-wrap:anywhere}
-    .studio-ai-admin-panel{border:1px solid #fb923c;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px;color:#fed7aa;font-size:.78rem}
-    .studio-ai-admin-panel label{font-weight:800}
-    .studio-ai-admin-panel input,.studio-ai-admin-panel textarea{width:100%;box-sizing:border-box;background:#111827;color:#f8fafc;border:1px solid #475569;border-radius:8px;padding:8px;font:inherit}
-    .studio-ai-admin-panel button{background:#7c2d12;color:#fff;border:1px solid #fb923c;border-radius:8px;padding:8px;font-weight:800}
-    .studio-ai-task-create{display:flex;flex-direction:column;gap:6px;border-top:1px solid #7c2d12;padding-top:8px}
-    @media(max-width:480px){.orange-support-window{width:calc(100vw - 20px);max-width:calc(100vw - 20px);left:10px;bottom:88px}.studio-ai-chatlog{height:34vh;max-height:360px}.studio-ai-statusbar{font-size:.62rem}.studio-ai-actions{gap:5px}.studio-ai-actions .submit-btn{min-width:110px}}
-
-    .orange-support-window{max-height:calc(100dvh - 110px)}
-    .orange-bot-header,.studio-ai-statusbar,.studio-ai-composer{flex-shrink:0}
-    .studio-ai-chatlog{flex:1 1 auto;min-height:130px}
 </style>
 
-<button type="button" class="orange-support-fab" id="orangeSupportFabBtn" onclick="toggleSupportBot()" title="پشتیبانی">
+<button type="button" class="orange-support-fab" id="orangeSupportFabBtn" onclick="toggleSupportBot()" title="ربات پشتیبانی استودیو پیکسل اپل گیمز">
     <svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73C11.4 5.39 11 4.74 11 4a2 2 0 0 1 2-2M7.5 10a1.5 1.5 0 0 0-1.5 1.5A1.5 1.5 0 0 0 7.5 13 1.5 1.5 0 0 0 9 11.5 1.5 1.5 0 0 0 7.5 10m9 0a1.5 1.5 0 0 0-1.5 1.5A1.5 1.5 0 0 0 16.5 13 1.5 1.5 0 0 0 18 11.5 1.5 1.5 0 0 0 16.5 10M8 16v2h8v-2H8z"/></svg>
     <span>پشتیبانی</span>
 </button>
@@ -10231,68 +9905,34 @@ Platform: Android Only`;
         <div style="display:flex; align-items:center; gap:9px;">
             <div style="width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; font-size:1.25rem;">🤖</div>
             <div>
-                <div style="font-weight: 900; font-size: 0.94rem;">پشتیبانی</div>
-                <div style="font-size: 0.7rem; color: #ffedd5;">● پاسخ‌گویی و راهنمایی کاربران</div>
+                <div style="font-weight: 900; font-size: 0.94rem;">ربات پشتیبانی پیکسل اپل گیمز</div>
+                <div style="font-size: 0.7rem; color: #ffedd5;">● آنلاین • پاسخگویی سریع</div>
             </div>
         </div>
         <button type="button" onclick="toggleSupportBot()" style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.35); color: #fff; width:30px; height:30px; border-radius:50%; font-size: 1rem; cursor: pointer;">✕</button>
     </div>
 
+    <!-- بنر راهنمای بالای منوی ربات با متن دقیق درخواستی -->
     <div class="orange-bot-guidance-banner">
-        سلام! من ربات پشتیبانی استودیو پیکسل اپل گیمز هستم. برای پرسش‌ها و مشکلات سایت در خدمتم. اگر مشکلی نیاز به بررسی مدیر داشته باشد، آن را برای مدیر گزارش می‌کنم.
+        «سلام من ربات پشتیبانی استودیو پیکسل اپل گیمز هستم هر مشکلی داری بگو تا به پشتیبانی بگم اگه مشکل شما درست نشود روی سه خط بالای سایت بزن و روی گزینه تماس با ما بزن و به ایمیل مدیر شرکت پیام بده توی 24 ساعت جواب شمارو میدیم.»
     </div>
 
-    <div class="studio-ai-statusbar">
-        <span>● پشتیبانی آنلاین</span>
-        <span id="studioAIModeHint">گفتگو با پشتیبانی</span>
-        <button type="button" onclick="newStudioAIConversation()">گفتگوی جدید</button>
-    </div>
-    <div id="supportBotChatLog" class="studio-ai-chatlog" aria-live="polite">
-        <div class="studio-ai-message assistant">
-            سلام! 👋 من ربات پشتیبانی هستم. مشکلت درباره سایت چیست؟ برای شروع وارد حساب کاربری شو.
+    <div id="supportBotChatLog" style="padding: 12px 14px; height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; font-size: 0.83rem; background: #090d16;">
+        <div style="background: #1e293b; color: #f8fafc; padding: 9px 12px; border-radius: 12px; align-self: flex-start; line-height: 1.6; border-right: 3px solid #f97316;">
+            مشکل یا پیام خود را در کادر پایین بنویسید (حتی می‌توانید اسکرین‌شات هم بفرستید) تا مستقیماً برای تیم پشتیبانی و سازنده ارسال شود 👇
         </div>
     </div>
 
-    <form onsubmit="sendStudioAIMessage(event)" class="studio-ai-composer">
-        <div class="studio-ai-toolbar">
-            <div id="studioAIAdminTools" style="display:none;width:100%;flex-direction:column;gap:7px;">
-                <div style="font-size:.72rem;color:#fdba74;font-weight:800;">ابزارهای مدیر: تحقیق و برنامه‌نویسی</div>
-                <select id="studioAIMode" aria-label="ابزار مدیر">
-                    <option value="chat">گفتگو</option>
-                    <option value="research">تحقیق در اینترنت</option>
-                    <option value="code">برنامه‌نویسی و بررسی کد</option>
-                </select>
-                <label for="studioAICodeFileInput">📄 پیوست فایل کد برای مدیر</label>
-                <input type="file" id="studioAICodeFileInput" accept=".html,.htm,.css,.js,.mjs,.ts,.tsx,.jsx,.json,.sql,.py,.md,.txt" onchange="previewStudioAICodeFile(this)">
-                <label for="studioAIManagerFileInput">📎 ارسال عکس، ویدیو، فایل، APK یا ZIP (فقط مدیر)</label>
-                <input type="file" id="studioAIManagerFileInput" accept="image/*,video/*,.pdf,.txt,.md,.html,.css,.js,.ts,.json,.sql,.py,.apk,.zip,.doc,.docx,.xlsx,.pptx" onchange="uploadStudioAIManagerFile(this)">
-                <div id="studioAIManagerFileStatus" class="studio-ai-file-status"></div>
-                <small style="color:#94a3b8;line-height:1.6;">تصویر و فایل متنی قابل تحلیل مستقیم‌اند؛ ویدیو، APK و ZIP در فضای خصوصی مدیر دریافت می‌شوند، اما اجرا یا بازگشایی خودکار نمی‌شوند.</small>
-            </div>
+    <form onsubmit="sendSupportBotTicket(event)" style="padding: 11px 12px; background: #0f172a; border-top: 1px solid #1e293b; display: flex; flex-direction: column; gap: 8px;">
+        <input type="text" id="supportBotTextInput" class="comment-input" style="padding: 10px 12px; font-size: 0.84rem;" placeholder="مشکل یا پیام خود را اینجا بنویسید...">
+        <div style="display: flex; gap: 8px; align-items: center;">
+            <label for="supportBotImageInput" style="flex: 1; background: rgba(249, 115, 22, 0.14); color: #fdba74; border: 1px dashed #f97316; padding: 8px; border-radius: 10px; text-align: center; font-size: 0.78rem; font-weight: 800; cursor: pointer;">
+                📷 افزودن تصویر
+            </label>
+            <input type="file" id="supportBotImageInput" accept="image/*" style="display: none;" onchange="previewSupportBotFile(this)">
+            <button type="submit" class="submit-btn" style="background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); padding: 8px 16px; font-size: 0.84rem; width: auto;">ارسال پیام</button>
         </div>
-        <div id="studioAICodeFileStatus" class="studio-ai-file-status" style="display:none;"></div>
-        <textarea id="supportBotTextInput" rows="2" placeholder="پیام خود را برای پشتیبانی بنویس..." aria-label="پیام به پشتیبانی"></textarea>
-        <div class="studio-ai-actions">
-            <button type="submit" id="studioAISendBtn" class="submit-btn">ارسال پیام</button>
-            <button type="button" class="studio-ai-ticket-btn" onclick="submitSupportTicketFromAI()">ارسال به پشتیبانی</button>
-        </div>
-        <span id="supportBotFileStatus" class="studio-ai-file-status" style="display:none;"></span>
-        <div style="font-size:.64rem;color:#94a3b8;line-height:1.6;">این بخش برای گفتگوی پشتیبانی کاربران است. ابزارهای تحقیق، برنامه‌نویسی و ارسال فایل فقط در پنل مدیر نمایش داده می‌شوند.</div>
-        <div id="studioAIAdminPanel" class="studio-ai-admin-panel" style="display:none;">
-            <strong>پنل اختصاصی مدیر ربات پشتیبانی</strong>
-            <label>شخصیت و لحن ربات</label>
-            <input id="studioAIPersonality" type="text" maxlength="1000" value="دوستانه، دقیق، حرفه‌ای و کمی شوخ">
-            <label>دستورهای تکمیلی مدیر</label>
-            <textarea id="studioAIInstructions" rows="3" maxlength="6000" placeholder="قوانین و راهنمایی‌های تکمیلی ربات..."></textarea>
-            <button type="button" onclick="saveStudioAISettings()">ذخیره تنظیمات ربات</button>
-            <div class="studio-ai-task-create">
-                <label>ثبت وظیفه برای بررسی مدیر</label>
-                <input id="studioAITaskTitle" type="text" maxlength="180" placeholder="عنوان وظیفه">
-                <textarea id="studioAITaskDescription" rows="2" maxlength="6000" placeholder="شرح کار پیشنهادی؛ بدون اجرای خودکار"></textarea>
-                <button type="button" onclick="createStudioAITask()">ثبت در صف تأیید مدیر</button>
-                <button type="button" onclick="downloadStudioAIAnswer()">دریافت آخرین پاسخ ربات به‌صورت فایل متنی</button>
-            </div>
-        </div>
+        <span id="supportBotFileStatus" style="font-size: 0.73rem; color: #4ade80; display: none;"></span>
     </form>
 </div>
 
@@ -10352,7 +9992,7 @@ Platform: Android Only`;
 
         document.getElementById('inspUserName').textContent = username;
         document.getElementById('inspUserEmail').textContent = acc ? acc.email : 'ثبت نشده (مهمان)';
-        document.getElementById('inspUserPass').textContent = 'به دلایل امنیتی قابل مشاهده نیست.';
+        document.getElementById('inspUserPass').textContent = acc ? (acc.password || '---') : '---';
 
         const chats = JSON.parse(localStorage.getItem('pag_user_chats') || '{}');
         const allDms = getAllPrivateMessages();
@@ -10562,7 +10202,7 @@ Platform: Android Only`;
         const willOpen = !win.classList.contains('active');
         win.classList.toggle('active');
         if (willOpen) {
-            refreshStudioAIAdminUI();
+            
         }
     }
 
@@ -10577,274 +10217,6 @@ Platform: Android Only`;
             st.style.display = 'block';
         };
         reader.readAsDataURL(file);
-    }
-
-    let studioAIConversationId = null;
-    let studioAICodeAttachment = null;
-    let studioAISending = false;
-
-    function appendStudioAIMessage(role, text, sources = [], isError = false) {
-        const log = document.getElementById('supportBotChatLog');
-        if (!log) return;
-        const bubble = document.createElement('div');
-        bubble.className = `studio-ai-message ${role}${isError ? ' error' : ''}`;
-        bubble.textContent = String(text || '');
-        if (role === 'assistant' && !isError) window.studioAILastAssistantText = String(text || '');
-        log.appendChild(bubble);
-        if (Array.isArray(sources) && sources.length) {
-            const sourceBox = document.createElement('div');
-            sourceBox.className = 'studio-ai-message assistant';
-            sourceBox.style.fontSize = '.72rem';
-            sourceBox.style.maxWidth = '92%';
-            const title = document.createElement('strong');
-            title.textContent = 'منابع تحقیق:';
-            sourceBox.appendChild(title);
-            const list = document.createElement('ol');
-            list.style.cssText = 'padding-right:20px;margin:6px 0 0;';
-            sources.forEach((source) => {
-                if (!source || !/^https?:\/\//i.test(String(source.url || ''))) return;
-                const item = document.createElement('li');
-                const link = document.createElement('a');
-                link.href = source.url;
-                link.target = '_blank';
-                link.rel = 'noopener noreferrer';
-                link.textContent = String(source.title || source.url).slice(0, 180);
-                item.appendChild(link);
-                list.appendChild(item);
-            });
-            sourceBox.appendChild(list);
-            log.appendChild(sourceBox);
-        }
-        log.scrollTop = log.scrollHeight;
-    }
-
-    function newStudioAIConversation() {
-        studioAIConversationId = null;
-        const log = document.getElementById('supportBotChatLog');
-        if (log) {
-            log.innerHTML = '';
-            appendStudioAIMessage('assistant', 'گفتگوی تازه شروع شد. چه کمکی از دستم برمی‌آید؟');
-        }
-    }
-
-    function previewStudioAICodeFile(input) {
-        const file = input?.files?.[0];
-        if (!file) return;
-        const allowed = /\.(html?|css|mjs|jsx?|tsx?|json|sql|py|md|txt)$/i.test(file.name);
-        if (!allowed) {
-            appendStudioAIMessage('assistant', 'این نوع فایل پشتیبانی نمی‌شود. فقط فایل‌های متنی کد مثل HTML، CSS، JS، TS، Python و SQL را انتخاب کن.', [], true);
-            input.value = '';
-            return;
-        }
-        if (file.size > 80 * 1024) {
-            appendStudioAIMessage('assistant', 'برای جلوگیری از ارسال فایل خیلی بزرگ، حجم فایل کد باید حداکثر ۸۰ کیلوبایت باشد.', [], true);
-            input.value = '';
-            return;
-        }
-        const reader = new FileReader();
-        reader.onload = () => {
-            studioAICodeAttachment = { name: file.name, text: String(reader.result || '') };
-            const status = document.getElementById('studioAICodeFileStatus');
-            if (status) {
-                status.textContent = `فایل آماده بررسی است: ${file.name}`;
-                status.style.display = 'block';
-            }
-        };
-        reader.onerror = () => appendStudioAIMessage('assistant', 'خواندن فایل انجام نشد؛ دوباره امتحان کن.', [], true);
-        reader.readAsText(file);
-    }
-
-    async function sendStudioAIMessage(event) {
-        event?.preventDefault?.();
-        if (studioAISending) return;
-        const input = document.getElementById('supportBotTextInput');
-        const text = input?.value.trim() || '';
-        if (!text && !studioAICodeAttachment) return;
-        const sb = window.supabaseClient;
-        const { data: authData } = await sb.auth.getUser();
-        if (!authData?.user) {
-            appendStudioAIMessage('assistant', 'برای استفاده از پشتیبانی امن، ابتدا وارد حساب کاربری شو.', [], true);
-            return;
-        }
-        const isManager = !!window.studioAIIsAdmin;
-        if (!isManager && studioAICodeAttachment) {
-            studioAICodeAttachment = null;
-            appendStudioAIMessage('assistant', 'ارسال فایل و ابزارهای فنی فقط در پنل مدیر فعال هستند.', [], true);
-            return;
-        }
-        if (/^(?:حافظه(?:‌ام| ام)? را پاک کن|حافظه را فراموش کن|forget my memory)$/i.test(text)) {
-            const { data: forgetData, error: forgetError } = await sb.functions.invoke('studio-ai', { body: { action: 'forget_memory' } });
-            appendStudioAIMessage('assistant', forgetError ? (forgetData?.error || forgetError.message) : (forgetData?.message || 'حافظه این حساب پاک شد.'), [], !!forgetError);
-            if (input) input.value = '';
-            return;
-        }
-        const rememberMatch = text.match(/^(?:به خاطر بسپار|یادت بمونه|remember)\s*[:：]\s*([\s\S]+)$/i);
-        if (rememberMatch) {
-            const { data: memoryData, error: memoryError } = await sb.functions.invoke('studio-ai', {
-                body: { action: 'remember', memory: rememberMatch[1].trim() }
-            });
-            appendStudioAIMessage('assistant', memoryError || !memoryData?.ok ? (memoryData?.error || memoryError?.message || 'ذخیره حافظه انجام نشد.') : memoryData.message);
-            if (input) input.value = '';
-            return;
-        }
-        let message = text;
-        if (isManager && studioAICodeAttachment) {
-            message += `\n\nفایل پیوست مدیر برای بررسی: ${studioAICodeAttachment.name}\n\`\`\`\n${studioAICodeAttachment.text}\n\`\`\``;
-        }
-        if (!message.trim()) return;
-        const mode = isManager ? (document.getElementById('studioAIMode')?.value || 'chat') : 'chat';
-        appendStudioAIMessage('user', text || `فایل ${studioAICodeAttachment?.name || ''} برای بررسی مدیر ارسال شد.`);
-        if (input) input.value = '';
-        const sendBtn = document.getElementById('studioAISendBtn');
-        studioAISending = true;
-        if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = 'در حال پاسخ‌گویی…'; }
-        try {
-            const { data, error } = await sb.functions.invoke('studio-ai', {
-                body: { action: 'chat', message, mode, conversation_id: studioAIConversationId }
-            });
-            if (error) {
-                let detail = error.message || 'ارتباط با پشتیبانی برقرار نشد.';
-                try {
-                    const response = error.context;
-                    if (response && typeof response.json === 'function') {
-                        const payload = await response.json();
-                        if (payload?.error) detail = payload.error;
-                    }
-                } catch (_) {}
-                throw new Error(detail);
-            }
-            if (!data?.ok) throw new Error(data?.error || 'پاسخ معتبری دریافت نشد.');
-            studioAIConversationId = data.conversation_id || studioAIConversationId;
-            appendStudioAIMessage('assistant', data.answer || 'پاسخی دریافت نشد.', data.sources || []);
-            if (typeof recordCloudActivity === 'function') recordCloudActivity('support_bot_chat', { mode: 'chat' });
-            studioAICodeAttachment = null;
-            const codeStatus = document.getElementById('studioAICodeFileStatus');
-            if (codeStatus) { codeStatus.textContent = ''; codeStatus.style.display = 'none'; }
-            const codeInput = document.getElementById('studioAICodeFileInput');
-            if (codeInput) codeInput.value = '';
-        } catch (error) {
-            appendStudioAIMessage('assistant', `ارتباط با ربات پشتیبانی ناموفق بود: ${error.message}\nتنظیمات اتصال سرویس را در Supabase بررسی کن.`, [], true);
-        } finally {
-            studioAISending = false;
-            if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = 'ارسال پیام'; }
-        }
-    }
-
-    async function uploadStudioAIManagerFile(input) {
-        const file = input?.files?.[0];
-        if (!file) return;
-        if (!window.studioAIIsAdmin) {
-            appendStudioAIMessage('assistant', 'ارسال فایل فقط برای مدیر مجاز است.', [], true);
-            input.value = '';
-            return;
-        }
-        const maxBytes = 100 * 1024 * 1024;
-        if (file.size > maxBytes) {
-            appendStudioAIMessage('assistant', 'حجم فایل باید کمتر از ۱۰۰ مگابایت باشد.', [], true);
-            input.value = '';
-            return;
-        }
-        const status = document.getElementById('studioAIManagerFileStatus');
-        if (status) status.textContent = 'در حال بارگذاری امن فایل مدیر…';
-        try {
-            const sb = window.supabaseClient;
-            const { data: auth } = await sb.auth.getUser();
-            if (!auth?.user) throw new Error('ابتدا وارد حساب مدیر شو.');
-            const safeName = file.name.replace(/[^\\p{L}\\p{N}._-]/gu, '_').slice(0,120) || 'attachment';
-            const path = `${auth.user.id}/${Date.now()}_${crypto.randomUUID()}_${safeName}`;
-            const { error: uploadError } = await sb.storage.from('studio-ai-files').upload(path, file, { upsert: false, contentType: file.type || 'application/octet-stream' });
-            if (uploadError) throw uploadError;
-            const { data: row, error: rowError } = await sb.from('ai_admin_attachments').insert({
-                uploaded_by: auth.user.id, file_name: file.name, mime_type: file.type || 'application/octet-stream',
-                storage_path: path, file_size: file.size, direction: 'manager_to_assistant', status: 'uploaded'
-            }).select('id').single();
-            if (rowError) throw rowError;
-            const { data, error } = await sb.functions.invoke('studio-ai', { body: { action: 'analyze_admin_attachment', attachment_id: row.id } });
-            if (error || !data?.ok) throw new Error(data?.error || error?.message || 'بررسی فایل ناموفق بود.');
-            appendStudioAIMessage('user', `📎 فایل مدیر ارسال شد: ${file.name} (${(file.size/1048576).toFixed(2)} MB)`);
-            appendStudioAIMessage('assistant', data.answer || 'فایل دریافت شد. برای بعضی قالب‌ها فقط نام و مشخصات فایل قابل بررسی است.');
-            if (status) status.textContent = `✓ فایل ارسال شد: ${file.name}`;
-        } catch (err) {
-            if (status) status.textContent = '';
-            appendStudioAIMessage('assistant', 'ارسال فایل مدیر انجام نشد: ' + (err.message || err), [], true);
-        } finally {
-            input.value = '';
-        }
-    }
-
-    async function refreshStudioAIAdminUI() {
-        const panel = document.getElementById('studioAIAdminPanel');
-        const tools = document.getElementById('studioAIAdminTools');
-        window.studioAIIsAdmin = false;
-        try {
-            const { data, error } = await window.supabaseClient.functions.invoke('studio-ai', { body: { action: 'get_settings' } });
-            const allowed = !error && !!data?.ok;
-            window.studioAIIsAdmin = allowed;
-            if (panel) panel.style.display = allowed ? 'flex' : 'none';
-            if (tools) tools.style.display = allowed ? 'flex' : 'none';
-            if (allowed && data.settings) {
-                const p = document.getElementById('studioAIPersonality');
-                const i = document.getElementById('studioAIInstructions');
-                if (p) p.value = data.settings.personality || '';
-                if (i) i.value = data.settings.system_instructions || '';
-            }
-        } catch (_) {
-            if (panel) panel.style.display = 'none';
-            if (tools) tools.style.display = 'none';
-        }
-    }
-
-    async function saveStudioAISettings() {
-        if (typeof isCurrentUserCreator !== 'function' || !isCurrentUserCreator()) return;
-        const sb = window.supabaseClient;
-        const { data, error } = await sb.functions.invoke('studio-ai', {
-            body: {
-                action: 'save_settings',
-                personality: document.getElementById('studioAIPersonality')?.value || '',
-                system_instructions: document.getElementById('studioAIInstructions')?.value || ''
-            }
-        });
-        if (error || !data?.ok) {
-            appendStudioAIMessage('assistant', 'ذخیره تنظیمات انجام نشد: ' + (data?.error || error?.message || 'خطای نامشخص'), [], true);
-            return;
-        }
-        appendStudioAIMessage('assistant', 'تنظیمات شخصیت و دستورهای مدیر ذخیره شد. استقلال تحقیق و یادگیری خودکار طبق تنظیمات اصلی فعال می‌ماند.');
-    }
-
-    async function createStudioAITask() {
-        if (typeof isCurrentUserCreator !== 'function' || !isCurrentUserCreator()) return;
-        const title = document.getElementById('studioAITaskTitle')?.value.trim() || '';
-        const description = document.getElementById('studioAITaskDescription')?.value.trim() || '';
-        const { data, error } = await window.supabaseClient.functions.invoke('studio-ai', {
-            body: { action: 'create_task', title, description }
-        });
-        if (error || !data?.ok) {
-            appendStudioAIMessage('assistant', 'ثبت وظیفه انجام نشد: ' + (data?.error || error?.message || 'خطای نامشخص'), [], true);
-            return;
-        }
-        document.getElementById('studioAITaskTitle').value = '';
-        document.getElementById('studioAITaskDescription').value = '';
-        appendStudioAIMessage('assistant', 'وظیفه در صف «نیازمند تأیید مدیر» ثبت شد. هیچ تغییری خودکار روی سایت اعمال نشده است.');
-    }
-
-    function downloadStudioAIAnswer() {
-        if (!window.studioAIIsAdmin) return;
-        const content = String(window.studioAILastAssistantText || '').trim();
-        if (!content) { appendStudioAIMessage('assistant', 'هنوز پاسخی برای دریافت وجود ندارد.'); return; }
-        const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = `support-assistant-report-${new Date().toISOString().slice(0,10)}.md`;
-        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-    }
-
-    function submitSupportTicketFromAI() {
-        const text = document.getElementById('supportBotTextInput')?.value.trim() || '';
-        if (!text && !pendingSupportImageBase64) {
-            appendStudioAIMessage('assistant', 'برای ارسال تیکت، پیام یا تصویر خود را وارد کن.');
-            return;
-        }
-        sendSupportBotTicket({ preventDefault() {} });
     }
 
     async function sendSupportBotTicket(e) {
@@ -10864,14 +10236,14 @@ Platform: Android Only`;
           }
           const {error}=await sb.from('support_tickets').insert({user_id:user?.id||null,sender_name:senderName,sender_email:senderEmail,body:text||'',image_path:imagePath});
           if(error) throw error;
-          appendStudioAIMessage('user', text||'تصویر پیوست شد');
-          appendStudioAIMessage('assistant','✅ تیکت شما با موفقیت ثبت شد و برای تیم پشتیبانی قابل مشاهده است. پاسخ پشتیبانی حداکثر تا ۲۴ ساعت اعلام می‌شود.');
+          const log=document.getElementById('supportBotChatLog');
+          const bubble=document.createElement('div'); bubble.style.cssText='background:#0284c7;color:#fff;padding:8px 11px;border-radius:12px;align-self:flex-end;max-width:85%;'; bubble.textContent=text||'تصویر پیوست شد'; log?.appendChild(bubble);
+          const reply=document.createElement('div'); reply.style.cssText='background:#1e293b;color:#4ade80;padding:8px 11px;border-radius:12px;align-self:flex-start;'; reply.textContent='✅ پیام شما در سرور ثبت شد و برای پشتیبانی قابل مشاهده است.'; log?.appendChild(reply); if(log)log.scrollTop=log.scrollHeight;
           if(textEl)textEl.value=''; pendingSupportImageBase64=null;
           const status=document.getElementById('supportBotFileStatus'); if(status)status.style.display='none';
-          const imageInput=document.getElementById('supportBotImageInput'); if(imageInput)imageInput.value='';
           await recordCloudActivity('support_ticket_created');
           if(typeof renderCreatorSupportInbox==='function') renderCreatorSupportInbox();
-        } catch(err) { appendStudioAIMessage('assistant','ارسال پیام پشتیبانی ناموفق بود: '+err.message,[],true); }
+        } catch(err) { alert('ارسال پیام پشتیبانی ناموفق بود: '+err.message); }
     }
 
     async function renderCreatorSupportInbox() {
@@ -11045,14 +10417,26 @@ Platform: Android Only`;
         const password=$('regPassword')?.value||'';
         const confirm=$('regPasswordConfirm')?.value||'';
         if(!username||!email||password!==confirm) throw new Error('نام، ایمیل و تکرار رمز را بررسی کنید.');
+        if(password.length<8) throw new Error('رمز عبور باید حداقل ۸ کاراکتر باشد.');
         if($('regCaptchaInput')?.value.trim().toUpperCase()!==currentCaptchaCode) { generateSecurityCaptcha?.(); throw new Error('کد امنیتی اشتباه است.'); }
         if(!$('regTermsCheck')?.checked) throw new Error('لطفاً قوانین را بپذیرید.');
         const {data,error}=await sb.auth.signUp({email,password,options:{data:{username,selected_pixel_id:userProfileData.selectedPixelId||'sonic'},emailRedirectTo:location.href.split('#')[0]}});
         if(error) throw error;
         if(data.user && data.session) {
           await saveProfile(data.user,{username}); applySignedInUser(data.user,{username,selected_pixel_id:userProfileData.selectedPixelId||'sonic'});
-          await refreshCloudData(); await recordCloudActivity('signup'); toast('regToast','ثبت‌نام و ورود با موفقیت انجام شد.');
-        } else toast('regToast','حساب ساخته شد؛ ایمیل تأیید را باز کن و سپس وارد شو.');
+          await refreshCloudData(); await recordCloudActivity('signup');
+          if($('regSuccessTitle')) $('regSuccessTitle').textContent='حساب شما با موفقیت ایجاد شد';
+          if($('regSuccessDesc')) $('regSuccessDesc').textContent='حساب شما با Supabase ثبت شد و اکنون می‌توانید از امکانات سایت استفاده کنید.';
+          if($('regSuccessCard')) $('regSuccessCard').classList.add('active');
+          toast('regToast','حساب شما با موفقیت ایجاد شد.');
+        } else {
+          if($('registerForm')) $('registerForm').style.display='none';
+          if($('regSuccessTitle')) $('regSuccessTitle').textContent='حساب شما با موفقیت ایجاد شد';
+          if($('regSuccessDesc')) $('regSuccessDesc').textContent='برای فعال‌سازی حساب، لینک تأیید ارسال‌شده به ایمیلت را باز کن؛ سپس از بخش ورود وارد شو.';
+          if($('regSuccessCard')) $('regSuccessCard').classList.add('active');
+          if(typeof switchAuthMode==='function') switchAuthMode('login');
+          toast('regToast','حساب شما ساخته شد؛ ابتدا ایمیل را تأیید کنید و سپس وارد شوید.');
+        }
       } else {
         const identifier=$('loginUsername')?.value.trim()||'';
         const password=$('loginPassword')?.value||'';
@@ -11177,7 +10561,7 @@ Platform: Android Only`;
     if(!name||!email){toast('modalProfileToast','نام و ایمیل را کامل کن.',true);return;}
     try {
       if(next||confirm||current) {
-        if(!current || next.length<8 || next!==confirm) throw new Error('برای تغییر رمز، رمز فعلی و رمز جدید معتبر و تکرار یکسان لازم است.');
+        if(!current || next.length<10 || !/\d/.test(next) || next!==confirm) throw new Error('رمز فعلی را وارد کنید؛ رمز جدید باید حداقل ۱۰ کاراکتر و شامل عدد باشد و تکرار آن یکسان باشد.');
         const {error:verifyError}=await sb.auth.signInWithPassword({email:user.email,password:current});
         if(verifyError) throw new Error('رمز فعلی درست نیست.');
         const {error:updatePassError}=await sb.auth.updateUser({password:next});
@@ -11238,7 +10622,17 @@ Platform: Android Only`;
     }
     if(files.length){const {error:removeError}=await sb.storage.from(bucket).remove(files);if(removeError)throw removeError;}
   }
-  window.triggerGameFileDownload=function(gameId,type){const g=cloudGames.find(x=>x.id===gameId);if(!g)return;const url=type==='apk'?g.apkUrl:g.zipUrl;if(url)window.open(url,'_blank','noopener');else alert('فایل دانلود برای این بازی ثبت نشده است.');};
+  window.triggerGameFileDownload=function(gameId,type){
+    const g=cloudGames.find(x=>String(x.id)===String(gameId)) || (typeof studioGamesCatalog!=='undefined' ? studioGamesCatalog.find(x=>String(x.id)===String(gameId)) : null);
+    if(!g)return;
+    recordGameDownloadForCurrentUser?.(g.titleFa||g.titleEn||gameId);
+    const blob=type==='apk'?g.apkBlob:g.zipBlob;
+    const url=type==='apk'?g.apkUrl:g.zipUrl;
+    const fileName=type==='apk'?(g.apkName||'PixelAppleGame.apk'):(g.zipName||'PixelAppleGame.zip');
+    if(blob){const objectUrl=URL.createObjectURL(blob);const a=document.createElement('a');a.href=objectUrl;a.download=fileName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),5000);}
+    else if(url)window.open(url,'_blank','noopener');
+    else alert('فایل دانلود برای این بازی ثبت نشده است.');
+  };
   window.removeCustomGame=async function(id){if(!isAdmin()||!isCreatorAuthenticated)return;if(!confirm('این بازی و فایل‌های ذخیره‌شده آن حذف شوند؟'))return;const user=await currentUser();const {error}=await sb.from('published_games').delete().eq('id',id);if(error){alert(error.message);return;}try{if(user)await removeStorageFolder('game-assets',`${user.id}/${id}`);}catch(e){console.warn('Game files cleanup:',e.message);}await refreshCloudData();};
 
   // Public news feed and creator-only CRUD. News content is shared through Supabase.
@@ -11292,5 +10686,159 @@ Platform: Android Only`;
 })();
 
 </script>
+    <!-- Hidden compatibility targets for legacy translations; the online arena and poll are removed from the visible site. -->
+    <div id="legacyHiddenUiNodes" hidden aria-hidden="true">
+        <span id="txtNavOnlineGame"></span>
+        <span id="txtNavPoll"></span>
+        <span id="hubTitle"></span>
+        <span id="hubSubtitle"></span>
+        <span id="startOnlineGameBtnText"></span>
+        <span id="lobbyChangeAvatarLink"></span>
+        <span id="onlineLockAlert"></span>
+        <span id="arenaRoomStatus"></span>
+        <span id="leaveGameBtn"></span>
+        <span id="txtBtnLeft"></span>
+        <span id="txtBtnRight"></span>
+        <span id="txtBtnJump"></span>
+        <input id="arenaChatInput"></input>
+        <span id="arenaChatSendBtn"></span>
+        <span id="noSentText"></span>
+        <span id="panelNewMsgInput"></span>
+        <span id="panelSendMsgBtn"></span>
+        <span id="txtUploadDrawerTitle"></span>
+        <span id="pollTitle"></span>
+        <span id="pollQuestion"></span>
+        <span id="pollText0"></span>
+        <span id="pollText1"></span>
+        <span id="pollText2"></span>
+        <span id="pollPct0"></span>
+        <span id="pollPct1"></span>
+        <span id="pollPct2"></span>
+        <div id="pollBar0"></div>
+        <div id="pollBar1"></div>
+        <div id="pollBar2"></div>
+        <span id="pollTotalText"></span>
+    </div>
+
+<script id="pag-supabase-support-directory-v2">
+(() => {
+  'use strict';
+  const sb = window.supabaseClient;
+  if (!sb) return;
+  const ADMIN = 'mh4548357@gmail.com';
+  const $ = id => document.getElementById(id);
+  let supportRows = [];
+  let selectedSupportUser = null;
+  let directoryRows = [];
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  async function authUser(){ const {data}=await sb.auth.getUser(); return data?.user || null; }
+  async function isAdmin(){ const u=await authUser(); return !!u && (u.email||'').toLowerCase()===ADMIN; }
+  function displayTime(v){ try{return new Date(v).toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short'});}catch(_){return '';} }
+
+  async function loadSupportForUser(){
+    const u=await authUser(); if(!u) return;
+    const {data,error}=await sb.from('support_messages').select('*').eq('user_id',u.id).order('created_at',{ascending:true}).limit(500);
+    if(error){console.warn('Support history:',error.message);return;}
+    supportRows=data||[]; renderUserSupportChat();
+  }
+  function renderUserSupportChat(){
+    const log=$('supportBotChatLog'); if(!log) return;
+    // Keep the existing intro message, then append the persisted conversation.
+    const intro=log.querySelector('[data-support-intro]') || log.firstElementChild;
+    log.innerHTML=''; if(intro){intro.setAttribute('data-support-intro','1');log.appendChild(intro);}
+    supportRows.forEach(m=>{
+      const b=document.createElement('div'); b.className='pag-support-bubble '+(m.is_admin?'admin':'user');
+      b.textContent=m.body||'پیام';
+      const meta=document.createElement('div');meta.className='pag-support-meta';meta.textContent=(m.is_admin?'پشتیبانی':'شما')+' • '+displayTime(m.created_at);b.appendChild(meta);log.appendChild(b);
+    });
+    log.scrollTop=log.scrollHeight;
+  }
+  window.sendSupportBotTicket = async function(e){
+    e?.preventDefault();
+    const u=await authUser();
+    if(!u){alert('برای گفت‌وگوی دوطرفه با پشتیبانی، ابتدا وارد حساب کاربری خود شوید.');return;}
+    const input=$('supportBotTextInput'); const body=(input?.value||'').trim();
+    if(!body){alert('لطفاً پیام خود را بنویسید.');return;}
+    const name=userProfileData?.name || u.user_metadata?.username || u.email;
+    const {error}=await sb.from('support_messages').insert({user_id:u.id,sender_id:u.id,sender_name:name,body,is_admin:false});
+    if(error){alert('ارسال پیام انجام نشد: '+error.message);return;}
+    if(input)input.value=''; await loadSupportForUser();
+  };
+  const oldToggle=window.toggleSupportBot;
+  window.toggleSupportBot=function(){ if(typeof oldToggle==='function')oldToggle(); const w=$('supportBotWindow');if(w?.classList.contains('active'))loadSupportForUser(); };
+
+  async function loadAdminSupport(){
+    if(!(await isAdmin())) return;
+    const box=$('receivedMessagesList'); if(!box)return;
+    box.innerHTML='<div style="padding:14px;text-align:center;color:#94a3b8">در حال دریافت گفتگوهای پشتیبانی…</div>';
+    const {data,error}=await sb.from('support_messages').select('*').order('created_at',{ascending:false}).limit(1000);
+    if(error){box.innerHTML='<div style="padding:12px;color:#fca5a5">خطا در دریافت پیام‌ها: '+esc(error.message)+'</div>';return;}
+    supportRows=data||[];
+    const groups=new Map();
+    supportRows.forEach(m=>{const k=m.user_id;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m);});
+    const users=[...groups.entries()].map(([id,rows])=>({id,rows:rows.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)),last:rows[0]})).sort((a,b)=>new Date(b.last.created_at)-new Date(a.last.created_at));
+    if(!selectedSupportUser && users.length)selectedSupportUser=users[0].id;
+    box.innerHTML=`<div style="font-weight:900;margin:4px 2px 10px">💬 صندوق ورودی پشتیبانی <span style="color:#4ade80">(${users.length} گفتگو)</span></div><div class="pag-support-admin"><div class="pag-support-users" id="pagSupportUsers"></div><section class="pag-support-chat"><div class="pag-support-chat-head" id="pagSupportChatHead">یک گفتگو را انتخاب کنید</div><div class="pag-support-chat-body" id="pagSupportChatBody"></div><form class="pag-support-compose" id="pagSupportReplyForm"><input id="pagSupportReplyInput" placeholder="پاسخ مدیر را بنویسید…" autocomplete="off"><button type="submit">ارسال</button></form></section></div>`;
+    const list=$('pagSupportUsers');
+    users.forEach(g=>{const last=g.last;const b=document.createElement('button');b.type='button';b.className='pag-support-user'+(g.id===selectedSupportUser?' active':'');b.innerHTML=`<span style="font-size:1.25rem">👤</span><span style="min-width:0"><strong>${esc(last.sender_name||'کاربر')}</strong><small>${esc(last.body||'پیام تصویری')} • ${displayTime(last.created_at)}</small></span>`;b.onclick=()=>{selectedSupportUser=g.id;loadAdminSupport();};list.appendChild(b);});
+    renderAdminSupportConversation(users.find(g=>g.id===selectedSupportUser));
+    $('pagSupportReplyForm').onsubmit=async ev=>{ev.preventDefault();await sendAdminSupportReply(selectedSupportUser);};
+  }
+  function renderAdminSupportConversation(group){
+    const head=$('pagSupportChatHead'),body=$('pagSupportChatBody');if(!head||!body)return;
+    if(!group){head.textContent='هنوز پیامی دریافت نشده است';body.innerHTML='<div style="margin:auto;color:#94a3b8">پیام‌های کاربران در این قسمت نمایش داده می‌شود.</div>';return;}
+    const first=group.rows.find(m=>!m.is_admin)||group.last;
+    head.textContent='گفتگو با '+(first.sender_name||'کاربر');body.innerHTML='';
+    group.rows.forEach(m=>{const b=document.createElement('div');b.className='pag-support-bubble '+(m.is_admin?'admin':'user');b.textContent=m.body||'پیام';const meta=document.createElement('div');meta.className='pag-support-meta';meta.textContent=(m.is_admin?'مدیر / پشتیبانی':'کاربر')+' • '+displayTime(m.created_at);b.appendChild(meta);body.appendChild(b);});
+    body.scrollTop=body.scrollHeight;
+  }
+  async function sendAdminSupportReply(userId){
+    if(!userId || !(await isAdmin()))return;
+    const input=$('pagSupportReplyInput');const body=(input?.value||'').trim();if(!body)return;
+    const u=await authUser();const {error}=await sb.from('support_messages').insert({user_id:userId,sender_id:u.id,sender_name:'پشتیبانی Pixel Apple Games',body,is_admin:true});
+    if(error){alert('ارسال پاسخ ناموفق بود: '+error.message);return;}
+    if(input)input.value='';await loadAdminSupport();
+  }
+  window.renderCreatorSupportInbox=loadAdminSupport;
+
+  async function fetchDirectory(query=''){
+    const q=query.trim();let req=sb.from('profiles').select('id,username,avatar_url,selected_pixel_id,updated_at').order('updated_at',{ascending:false}).limit(500);
+    if(q)req=req.ilike('username','%'+q.replace(/[%_,]/g,'')+'%');
+    const {data,error}=await req;if(error){console.warn('User directory:',error.message);return {data:[],error};}
+    directoryRows=data||[];return {data:directoryRows,error:null};
+  }
+  function renderDirectoryRows(rows,container){
+    if(!container)return;container.innerHTML='';
+    if(!rows.length){container.innerHTML='<div class="msg-item-card" style="text-align:center;color:#94a3b8">کاربری پیدا نشد.</div>';return;}
+    rows.forEach(p=>{const name=p.username||'کاربر';const card=document.createElement('button');card.type='button';card.className='chat-thread-card';card.style.width='100%';card.innerHTML=`<div class="chat-thread-avatar">${p.avatar_url?`<img src="${esc(p.avatar_url)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:'👤'}</div><div class="chat-thread-info"><div class="chat-thread-top"><span class="chat-thread-name">${esc(name)}</span><span class="chat-thread-time">عضو سایت</span></div><div class="chat-thread-preview">شروع گفت‌وگوی خصوصی</div></div><span style="color:#38bdf8">پیام ✉️</span>`;card.onclick=()=>openPrivateChatWithUser(name);container.appendChild(card);});
+  }
+  const oldRender=window.renderPrivateChatThreads;
+  window.renderPrivateChatThreads=async function(){
+    if(window.chatHubFilterMode==='sent' || document.getElementById('subSentBtn')?.classList.contains('active')){
+      const list=$('privateChatThreadsList');if(!list)return;list.innerHTML='<div style="padding:12px;text-align:center;color:#94a3b8">در حال بارگذاری کاربران…</div>';
+      const input=$('chatUserSearchInput');const {data,error}=await fetchDirectory(input?.value||'');
+      if(error){list.innerHTML='<div style="color:#fca5a5;padding:10px">فهرست کاربران از Supabase دریافت نشد: '+esc(error.message)+'</div>';return;}
+      const me=await authUser();renderDirectoryRows(data.filter(p=>p.id!==me?.id),list);return;
+    }
+    if(typeof oldRender==='function')return oldRender();
+  };
+  window.searchUserByNameFromPanel=async function(){
+    const input=$('chatUserSearchInput'),result=$('userSearchResultContainer');if(!input||!result)return;
+    const q=input.value.trim();if(!q){result.style.display='flex';result.innerHTML='<div class="msg-item-card" style="text-align:center;color:#fda4af">نام کاربر را وارد کنید.</div>';return;}
+    result.style.display='flex';result.innerHTML='<div class="msg-item-card" style="text-align:center;color:#94a3b8">در حال جستجو در Supabase…</div>';
+    const {data,error}=await fetchDirectory(q);if(error){result.innerHTML='<div class="msg-item-card" style="color:#fca5a5">خطا در جستجو: '+esc(error.message)+'</div>';return;}
+    const me=await authUser();renderDirectoryRows(data.filter(p=>p.id!==me?.id),result);
+  };
+  const oldSwitch=window.switchMailboxSubTab;
+  window.switchMailboxSubTab=function(name){if(typeof oldSwitch==='function')oldSwitch(name);if(name==='sent')window.renderPrivateChatThreads();};
+  // Realtime support changes refresh the admin inbox and the signed-in user's support conversation.
+  sb.channel('pag-support-live-v2').on('postgres_changes',{event:'*',schema:'public',table:'support_messages'},async()=>{
+    if(await isAdmin())loadAdminSupport();else if($('supportBotWindow')?.classList.contains('active'))loadSupportForUser();
+  }).subscribe();
+  document.addEventListener('DOMContentLoaded',()=>{if($('supportBotWindow')?.classList.contains('active'))loadSupportForUser();});
+  window.PAG_LOAD_SUPPORT_HISTORY=loadSupportForUser;
+})();
+</script>
+
 </body>
 </html>
