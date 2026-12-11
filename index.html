@@ -3942,6 +3942,23 @@
         .password-change-title { color:#bae6fd; font-weight:900; font-size:.9rem; margin-bottom:2px; }
         .password-change-label { color:#cbd5e1; font-size:.75rem; font-weight:800; }
         .password-change-hint { color:var(--text-muted); font-size:.72rem; line-height:1.9; }
+
+/* Pixel Apple Games signature logo animation */
+.header-svg-logo {
+    filter: drop-shadow(0 0 7px rgba(255,51,75,.38));
+    transform-origin: center;
+    animation: pagApplePulse 4.8s steps(1,end) infinite;
+}
+@keyframes pagApplePulse {
+    0%, 72%, 100% { opacity:1; filter:drop-shadow(0 0 7px rgba(255,51,75,.38)); transform:translate(0,0); }
+    74% { opacity:.78; transform:translate(1px,0); filter:drop-shadow(2px 0 #ff5722); }
+    76% { opacity:1; transform:translate(-1px,0); clip-path:inset(0 0 0 0); }
+    78% { opacity:.9; filter:drop-shadow(-2px 0 #ff334b); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .header-svg-logo { animation:none; }
+}
+
 </style>
 
 <style id="pag-support-wa-styles">
@@ -9680,65 +9697,11 @@ Platform: Android Only`;
         function openGameDetail(gameId) {
             const game = (studioGamesCatalog || []).find(item => String(item.id) === String(gameId));
             if (!game) return;
-            const page = ensureGameDetailPage();
-            if (!page) return;
-            const title = currentLang === 'fa' ? (game.titleFa || game.titleEn) : (game.titleEn || game.titleFa);
-            const description = currentLang === 'fa' ? (game.descFa || '') : (game.descEn || game.descFa || '');
-            const tabs = document.querySelector('.games-category-tabs');
-            const catalog = document.getElementById('androidGamesCatalogList');
-            if (tabs) tabs.hidden = true;
-            if (catalog) catalog.hidden = true;
-            page.hidden = false;
-            page.replaceChildren();
-
-            const back = document.createElement('button');
-            back.type = 'button'; back.className = 'game-detail-back';
-            back.textContent = currentLang === 'fa' ? '← بازگشت به فهرست بازی‌ها' : '← Back to games';
-            back.addEventListener('click', closeGameDetail);
-            page.appendChild(back);
-
-            const head = document.createElement('div'); head.className = 'game-detail-heading';
-            const cover = document.createElement('img'); cover.className = 'game-detail-cover'; cover.src = game.coverUrl || ''; cover.alt = title;
-            const meta = document.createElement('div'); meta.className = 'game-detail-meta';
-            const h = document.createElement('h3'); h.textContent = title;
-            const tag = document.createElement('span'); tag.className = 'game-detail-tag'; tag.textContent = game.category === 'persian' ? '🇮🇷 فارسی‌سازی' : '🎮 ساخته استودیو';
-            meta.append(h, tag); head.append(cover, meta); page.appendChild(head);
-
-            const desc = document.createElement('p'); desc.className = 'game-detail-description';
-            desc.textContent = description || (currentLang === 'fa' ? 'توضیحی برای این محصول ثبت نشده است.' : 'No description available.');
-            page.appendChild(desc);
-
-            const actions = document.createElement('div'); actions.className = 'game-detail-actions';
-            if (game.apkName || game.apkBlob || game.apkUrl) {
-                const b = document.createElement('button'); b.type='button'; b.className='dl-action-btn dl-btn-apk'; b.textContent='📲 دانلود APK';
-                b.addEventListener('click',()=>triggerGameFileDownload(game.id,'apk')); actions.appendChild(b);
-            }
-            if (game.zipName || game.zipBlob || game.zipUrl) {
-                const b = document.createElement('button'); b.type='button'; b.className='dl-action-btn dl-btn-zip'; b.textContent='🗜️ دانلود ZIP';
-                b.addEventListener('click',()=>triggerGameFileDownload(game.id,'zip')); actions.appendChild(b);
-            }
-            if (game.downloadLink) {
-                const a=document.createElement('a'); a.className='dl-action-btn dl-btn-link'; a.href=game.downloadLink; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent='🔗 لینک دانلود'; actions.appendChild(a);
-            }
-            if (actions.childElementCount) page.appendChild(actions);
-
-            if (Array.isArray(game.screenshots) && game.screenshots.length) {
-                const galleryTitle=document.createElement('h4'); galleryTitle.className='game-detail-gallery-title'; galleryTitle.textContent=currentLang==='fa'?'تصاویر بازی':'Screenshots'; page.appendChild(galleryTitle);
-                const gallery=document.createElement('div'); gallery.className='game-detail-gallery';
-                game.screenshots.forEach(src=>{ if(!src)return; const img=document.createElement('img'); img.src=src; img.alt=title; img.loading='lazy'; img.addEventListener('click',()=>openScreenshotLightbox(src)); gallery.appendChild(img); });
-                page.appendChild(gallery);
-            }
-            if (isCreatorAuthenticated && game.isCustom) {
-                const manage=document.createElement('div'); manage.className='game-detail-admin-actions';
-                const edit=document.createElement('button'); edit.type='button'; edit.className='delete-uploaded-game-btn'; edit.textContent='✏️ ویرایش'; edit.addEventListener('click',()=>{openCreatorPanel();startEditCustomGame(game.id);});
-                const del=document.createElement('button'); del.type='button'; del.className='delete-uploaded-game-btn'; del.textContent='🗑️ حذف'; del.addEventListener('click',()=>removeCustomGame(game.id));
-                manage.append(edit,del); page.appendChild(manage);
-            }
-            page.scrollIntoView({behavior:'smooth',block:'start'});
+            // Dedicated game page; published games are loaded from Supabase by UUID.
+            window.location.href = 'game.html?id=' + encodeURIComponent(String(game.id));
         }
-        window.openGameDetail = openGameDetail;
 
-        function closeGameDetail() {
+            function closeGameDetail() {
             const page=document.getElementById('gameDetailPage');
             const tabs=document.querySelector('.games-category-tabs');
             const catalog=document.getElementById('androidGamesCatalogList');

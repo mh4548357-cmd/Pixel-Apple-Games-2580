@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>صفحه اختصاصی بازی | PIXEL APPLE GAMES</title>
+<meta name="theme-color" content="#070d1c">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#070d1c;--panel:#101a2d;--panel2:#0b1426;--red:#ff263f;--orange:#ff5722;--white:#f8fafc;--muted:#9aa9bd;--line:#24314a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#192641 0,#070d1c 48%);color:var(--white);font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;line-height:1.75}
+button,input,textarea{font:inherit}button{cursor:pointer}.page{width:min(100%,520px);margin:auto;min-height:100vh;padding-bottom:30px}
+header{height:112px;position:relative;display:flex;align-items:center;justify-content:center;padding:10px 18px;border-bottom:2px solid var(--red);box-shadow:0 7px 25px #ff263f22;overflow:hidden}
+header:after{content:"";position:absolute;bottom:-2px;left:-10%;width:120%;height:22px;border-bottom:2px solid #ff263f;filter:drop-shadow(0 0 7px #ff263f);border-radius:50%}
+.brand{display:flex;align-items:center;gap:12px;z-index:1}.brand-apple{width:76px;height:80px;flex-shrink:0;filter:drop-shadow(0 0 12px #ff263f88);animation:logoGlitch 5s steps(1,end) infinite}
+.brand-name{font-weight:950;line-height:1.05;letter-spacing:1px;font-size:23px;text-align:left;direction:ltr}.brand-name span{display:block;color:#ff3b4e}
+@keyframes logoGlitch{0%,70%,100%{opacity:1;transform:translate(0);filter:drop-shadow(0 0 10px #ff263f88)}72%{opacity:.7;transform:translate(2px,-1px);filter:drop-shadow(3px 0 #ff5722)}74%{opacity:1;transform:translate(-2px,1px)}76%{opacity:.88;clip-path:inset(0 0 35% 0)}78%{opacity:1;clip-path:none}}
+.pixels{position:absolute;inset:0;pointer-events:none;background:radial-gradient(square,#ff263f 1px,transparent 2px);opacity:.2}
+main{padding:16px 16px 0}.crumb{font-size:12px;color:#b9c5d7;background:#0b1426;border:1px solid var(--line);border-radius:13px;padding:7px 12px;margin-bottom:18px}
+.hero{display:grid;grid-template-columns:42% 1fr;gap:14px;align-items:start}.cover{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:18px;border:1px solid #ff354d;box-shadow:0 8px 25px #0008}.title{font-size:22px;line-height:1.35;margin:0 0 8px;font-weight:900}.category{display:inline-block;background:#ff263f20;color:#ff6878;border:1px solid #ff263f66;padding:2px 9px;border-radius:30px;font-size:11px}
+.meta-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:12px}.meta{background:#111d32;border:1px solid #24314a;border-radius:12px;padding:8px 5px;text-align:center;font-size:11px;color:#b8c5d8}.meta b{display:block;color:#fff;font-size:13px}
+.actions{display:grid;grid-template-columns:1fr 1.35fr;gap:9px;margin:18px 0}.btn{border:1px solid #34415b;border-radius:40px;padding:11px 8px;background:#0c172b;color:#fff;font-weight:800;text-align:center;text-decoration:none;display:block}.btn.primary{background:linear-gradient(100deg,#ff142f,#d90024);border-color:#ff7b88;box-shadow:0 0 18px #ff263f66;font-size:16px}
+.section{margin:22px 0;background:linear-gradient(145deg,#111d32,#0b1426);border:1px solid #25334e;border-radius:18px;padding:15px;box-shadow:0 8px 22px #0003}.section h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:8px}.section h2:before{content:"";width:5px;height:19px;border-radius:5px;background:var(--red);box-shadow:0 0 9px var(--red)}.description{color:#d5deeb;font-size:14px;white-space:pre-wrap}
+.gallery{display:flex;gap:9px;overflow-x:auto;padding-bottom:5px}.gallery img{width:72%;max-width:260px;aspect-ratio:16/10;object-fit:cover;border-radius:13px;border:1px solid #ff4358;flex-shrink:0}
+.downloads{display:grid;gap:8px}.download-link{display:flex;justify-content:space-between;align-items:center;background:#0a1426;border:1px solid #293953;padding:10px 12px;border-radius:12px;color:#fff;text-decoration:none;font-size:13px}
+.rating-summary{display:flex;justify-content:space-between;align-items:center;gap:12px}.average{font-size:34px;font-weight:900;color:#fff}.stars{color:#ffb21d;letter-spacing:2px;font-size:20px}.muted{color:var(--muted);font-size:12px}
+.rate-row{display:flex;direction:ltr;justify-content:center;gap:8px;margin:10px 0}.star-btn{background:none;border:0;color:#526078;font-size:31px;padding:0 2px}.star-btn.active{color:#ffb21d}
+input,textarea{width:100%;background:#081326;color:#fff;border:1px solid #30405c;border-radius:12px;padding:11px;margin:6px 0;outline:none}textarea{min-height:90px;resize:vertical}.submit{width:100%;background:linear-gradient(100deg,#ff263f,#d92b1d);color:white;border:0;border-radius:12px;padding:11px;font-weight:900;margin-top:6px}
+.review{border-top:1px solid #26334b;padding:12px 0}.review:first-child{border-top:0}.review-head{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:13px}.review-body{font-size:13px;color:#d4deed;white-space:pre-wrap;margin-top:5px}.review-stars{color:#ffb21d}.empty{text-align:center;color:#91a1b8;font-size:13px;padding:15px}
+footer{margin-top:30px;padding:24px 12px;text-align:center;border-top:2px solid #ff263f;box-shadow:0 -8px 25px #ff263f16;color:#9aa9bd;font-size:12px;position:relative}
+.footer-brand{display:flex;justify-content:center;align-items:center;gap:8px;color:white;font-weight:900;direction:ltr}.footer-brand .brand-apple{width:42px;height:45px}
+.notice{color:#ff9aa6;font-size:12px;margin-top:8px}.loading{text-align:center;padding:55px 10px;color:#b7c5d9}
+@media(min-width:480px){.page{border-left:1px solid #17243b;border-right:1px solid #17243b}}
+@media(prefers-reduced-motion:reduce){.brand-apple{animation:none}}
+</style></head>
+<body><div class="page">
+<header><div class="pixels"></div><div class="brand"><svg class="brand-apple" viewBox="0 0 110 115" xmlns="http://www.w3.org/2000/svg">
+                <rect x="46" y="8" width="4" height="17" fill="#e2e8f0"/>
+                <circle cx="48" cy="7" r="4" fill="#ffffff"/>
+                <polygon points="48,18 59,24 48,30 37,24" fill="#cbd5e1"/>
+                <path d="M 48 39 C 35 32, 16 38, 16 61 C 16 84, 31 103, 44 103 C 46 103, 47 102, 48 101 L 48 39 Z" fill="#e11d48"/>
+                <rect x="48" y="39" width="8" height="8" fill="#f43f5e"/>
+                <rect x="56" y="37" width="8" height="8" fill="#ff5722"/>
+                <rect x="48" y="47" width="8" height="8" fill="#ff5722"/>
+                <rect x="56" y="45" width="8" height="8" fill="#e11d48"/>
+                <rect x="48" y="55" width="8" height="8" fill="#e11d48"/>
+                <rect x="56" y="53" width="8" height="8" fill="#ff5722"/>
+                <rect x="48" y="63" width="8" height="8" fill="#ff5722"/>
+                <rect x="56" y="61" width="8" height="8" fill="#e11d48"/>
+                <rect x="48" y="71" width="8" height="8" fill="#e11d48"/>
+                <rect x="56" y="69" width="8" height="8" fill="#ff5722"/>
+                <rect x="48" y="79" width="8" height="8" fill="#ff5722"/>
+                <rect x="56" y="77" width="8" height="8" fill="#e11d48"/>
+                <rect x="48" y="87" width="8" height="8" fill="#e11d48"/>
+                <rect x="48" y="95" width="8" height="7" fill="#e11d48"/>
+            </svg><div class="brand-name">PIXEL<span>APPLE</span>GAMES</div></div></header>
+<main id="app"><div class="loading">در حال بارگذاری صفحه بازی…</div></main>
+<footer><div class="footer-brand"><svg class="brand-apple" viewBox="0 0 110 115" xmlns="http://www.w3.org/2000/svg">
+                <rect x="46" y="8" width="4" height="17" fill="#e2e8f0"/>
+                <circle cx="48" cy="7" r="4" fill="#ffffff"/>
+                <polygon points="48,18 59,24 48,30 37,24" fill="#cbd5e1"/>
+                <path d="M 48 39 C 35 32, 16 38, 16 61 C 16 84, 31 103, 44 103 C 46 103, 47 102, 48 101 L 48 39 Z" fill="#e11d48"/>
+                <rect x="48" y="39" width="8" height="8" fill="#f43f5e"/>
+                <rect x="56" y="37" width="8" height="8" fill="#ff5722"/>
+                <rect x="48" y="47" width="8" height="8" fill="#ff5722"/>
+                <rect x="56" y="45" width="8" height="8" fill="#e11d48"/>
+                <rect x="48" y="55" width="8" height="8" fill="#e11d48"/>
+                <rect x="56" y="53" width="8" height="8" fill="#ff5722"/>
+                <rect x="48" y="63" width="8" height="8" fill="#ff5722"/>
+                <rect x="56" y="61" width="8" height="8" fill="#e11d48"/>
+                <rect x="48" y="71" width="8" height="8" fill="#e11d48"/>
+                <rect x="56" y="69" width="8" height="8" fill="#ff5722"/>
+                <rect x="48" y="79" width="8" height="8" fill="#ff5722"/>
+                <rect x="56" y="77" width="8" height="8" fill="#e11d48"/>
+                <rect x="48" y="87" width="8" height="8" fill="#e11d48"/>
+                <rect x="48" y="95" width="8" height="7" fill="#e11d48"/>
+            </svg> <span>PIXEL APPLE GAMES</span></div><div>تمام حقوق برای Pixel Apple Games محفوظ است.</div></footer>
+</div>
+<script>
+const SUPABASE_URL="https://bdudhvnaxuvgggvuouno.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_YL-ks1SeLsn-8OQ8FF";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const app=document.getElementById('app');let currentUser=null,selectedRating=5,currentGame=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function link(url,label){return url?`<a class="download-link" href="${esc(url)}" target="_blank" rel="noopener"><span>${esc(label)}</span><b>دانلود ⬇</b></a>`:''}
+function render(g){
+ currentGame=g;const d=g.details||{};const shots=Array.isArray(g.screenshots)?g.screenshots:[];
+ app.innerHTML=`<div class="crumb">⌂　›　بازی‌ها　›　${esc(g.title_fa||g.title_en||'بازی')}</div>
+ <section class="hero"><img class="cover" src="${esc(g.cover_url||'')}" alt="${esc(g.title_fa||'تصویر بازی')}" onerror="this.style.display='none'"><div><h1 class="title">${esc(g.title_fa||g.title_en||'بازی بدون نام')}</h1><span class="category">${esc(g.category||'بازی اندروید')}</span><div class="meta-grid"><div class="meta">نسخه<b>${esc(d.version||'ثبت نشده')}</b></div><div class="meta">حجم<b>${esc(d.size||'ثبت نشده')}</b></div><div class="meta">اندروید<b>${esc(d.min_android||'ثبت نشده')}</b></div><div class="meta">سازنده<b>${esc(d.developer||'ثبت نشده')}</b></div></div></div></section>
+ <div class="actions">${g.download_link?`<a class="btn" href="${esc(g.download_link)}" target="_blank" rel="noopener">لینک دانلود</a>`:'<span class="btn">اطلاعات بازی</span>'}${link(g.apk_url,'دانلود نسخه APK')||'<span class="btn primary">فایل APK ثبت نشده</span>'}</div>
+ ${shots.length?`<section class="section"><h2>تصاویر بازی</h2><div class="gallery">${shots.map(x=>`<img src="${esc(x)}" alt="تصویر بازی">`).join('')}</div></section>`:''}
+ <section class="section"><h2>درباره بازی</h2><div class="description">${esc(g.description||'توضیحی برای این بازی ثبت نشده است.')}</div></section>
+ ${d.story?`<section class="section"><h2>داستان بازی</h2><div class="description">${esc(d.story)}</div></section>`:''}
+ ${d.features?`<section class="section"><h2>ویژگی‌های بازی</h2><div class="description">${esc(d.features)}</div></section>`:''}
+ <section class="section"><h2>فایل‌های دانلود</h2><div class="downloads">${link(g.apk_url,'فایل APK')}${link(g.zip_url,'فایل ZIP')}${link(d.obb_url,'فایل OBB')}${(d.extra_files||[]).map((f,i)=>link(f.url,f.name||('فایل جانبی '+(i+1)))).join('')}${!g.apk_url&&!g.zip_url&&!g.download_link?'<div class="empty">هنوز فایلی برای دانلود ثبت نشده است.</div>':''}</div></section>
+ <section class="section"><h2>امتیاز کاربران</h2><div class="rating-summary"><div><div class="average" id="avg">—</div><div class="muted" id="count">در حال دریافت امتیازها</div></div><div class="stars" id="avgstars">☆☆☆☆☆</div></div><div class="rate-row" id="rateRow">${[1,2,3,4,5].map(n=>`<button class="star-btn ${n<=selectedRating?'active':''}" data-rate="${n}" aria-label="${n} ستاره">★</button>`).join('')}</div><textarea id="reviewText" placeholder="نظرت درباره این بازی رو بنویس…"></textarea><button class="submit" id="sendReview">ثبت امتیاز و نظر</button><div class="notice" id="reviewNotice"></div></section>
+ <section class="section"><h2>نظرات کاربران</h2><div id="reviews"><div class="empty">در حال بارگذاری نظرات…</div></div></section>`;
+ document.querySelectorAll('[data-rate]').forEach(b=>b.addEventListener('click',()=>{selectedRating=Number(b.dataset.rate);document.querySelectorAll('[data-rate]').forEach(x=>x.classList.toggle('active',Number(x.dataset.rate)<=selectedRating));}));
+ document.getElementById('sendReview').addEventListener('click',submitReview);loadReviews();
+}
+async function loadReviews(){
+ const {data,error}=await sb.from('game_reviews').select('id,user_id,rating,body,created_at').eq('game_id',currentGame.id).order('created_at',{ascending:false}).limit(100);
+ const box=document.getElementById('reviews');if(error){box.innerHTML='<div class="empty">بخش نظرات هنوز راه‌اندازی نشده است. ابتدا فایل SQL همراه بسته را در Supabase اجرا کنید.</div>';return;}
+ const rows=data||[];const avg=rows.length?rows.reduce((a,x)=>a+Number(x.rating),0)/rows.length:0;
+ document.getElementById('avg').textContent=rows.length?avg.toFixed(1):'—';document.getElementById('count').textContent=`${rows.length} نظر ثبت شده`;document.getElementById('avgstars').textContent='★★★★★'.slice(0,Math.round(avg))+'☆☆☆☆☆'.slice(0,5-Math.round(avg));
+ box.innerHTML=rows.length?rows.map(r=>`<article class="review"><div class="review-head"><span>کاربر</span><span class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span></div><div class="review-body">${esc(r.body||'بدون متن')}</div><div class="muted">${new Date(r.created_at).toLocaleDateString('fa-IR')}</div></article>`).join(''):'<div class="empty">هنوز نظری ثبت نشده؛ اولین نفر باش!</div>';
+}
+async function submitReview(){
+ const note=document.getElementById('reviewNotice');if(!currentUser){note.textContent='برای ثبت نظر ابتدا باید از سایت وارد حساب کاربری شوی.';return;}
+ const body=document.getElementById('reviewText').value.trim();if(!body){note.textContent='لطفاً متن نظرت را بنویس.';return;}
+ const {error}=await sb.from('game_reviews').upsert({game_id:currentGame.id,user_id:currentUser.id,rating:selectedRating,body},{onConflict:'game_id,user_id'});
+ if(error){note.textContent='ثبت نظر انجام نشد: '+error.message;return;}note.textContent='نظر و امتیازت ثبت شد.';document.getElementById('reviewText').value='';loadReviews();
+}
+async function init(){
+ const id=new URLSearchParams(location.search).get('id');if(!id){app.innerHTML='<div class="loading">شناسه بازی در نشانی صفحه وجود ندارد.</div>';return;}
+ const {data,error}=await sb.from('published_games').select('*').eq('id',id).maybeSingle();
+ if(error||!data){app.innerHTML='<div class="loading">بازی پیدا نشد یا هنوز در سایت منتشر نشده است.<br><a class="btn" href="index.html">بازگشت به سایت</a></div>';return;}
+ const {data:{user}}=await sb.auth.getUser();currentUser=user;render(data);
+}
+init();
+</script></body></html>
